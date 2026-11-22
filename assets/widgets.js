@@ -362,6 +362,7 @@
         <div class="dash-head-row">
           <div>
             <h2 class="sec-head">Contract spend (FPDS)</h2>
+            <p class="sec-sub sec-sub-dark">Pull every contract action for one or more contracting offices from FPDS, the federal record of contract awards, and export it to Excel.</p>
           </div>
         </div>
         <div class="osr-search">

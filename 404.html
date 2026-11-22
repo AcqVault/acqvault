@@ -7,42 +7,51 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/favicon-vault.svg" type="image/svg+xml">
 <style>
-@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:swap;src:url(/assets/fonts/source-serif4-latin.woff2) format('woff2');}
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/inter-latin.woff2) format('woff2');}
+:root{--pg:#f5f5f7;--ink:#1d1d1f;--muted:#6e6e73;--rim:#e3e3e8;--acc:#0066cc;--acc-h:#004f9e;--font:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',Inter,'Segoe UI',system-ui,sans-serif;}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{min-height:100vh;background:#f3f1ec;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:#13151b;line-height:1.55;}
-.bar{max-width:1100px;margin:16px auto 0;padding:10px 16px;background:#fff;border:1px solid #e2ddd2;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
-.brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:#13151b;text-decoration:none;}
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--pg);font-family:var(--font);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;}
+.bar{position:sticky;top:0;background:rgba(251,251,253,.78);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08);}
+.bar-in{max-width:1228px;margin:0 auto;padding:10px 24px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;}
 .brand svg{width:26px;height:26px;display:block;}
-.nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;}
-.nav a{color:#2b2e35;text-decoration:none;font-weight:500;}
-.nav a:hover{color:#1f3a5c;text-decoration:underline;}
-main{max-width:1100px;margin:16px auto;padding:48px 24px;background:#fff;border:1px solid #e2ddd2;border-radius:12px;}
-.inner{max-width:640px;}
-h1{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:40px;line-height:46px;margin-bottom:10px;}
-p{font-size:16px;color:#2b2e35;margin-bottom:22px;}
-form{display:flex;gap:8px;max-width:560px;margin-bottom:22px;}
-input{flex:1;min-width:0;height:44px;padding:0 14px;font:inherit;font-size:16px;border:1px solid #cfc8ba;border-radius:6px;background:#fff;color:#13151b;}
-button{height:44px;padding:0 18px;font:inherit;font-size:14px;font-weight:600;color:#fff;background:#1f3a5c;border:1px solid #1f3a5c;border-radius:6px;cursor:pointer;}
-button:hover{background:#172e4a;}
-.links{font-size:14px;color:#4f4e57;}
-.links a{color:#6f521a;}
-footer{max-width:1100px;margin:0 auto 24px;padding:0 24px;font-size:13px;color:#4f4e57;}
-a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #1f3a5c;outline-offset:2px;}
-@media(max-width:600px){.nav{display:none;}h1{font-size:30px;line-height:36px;}main{margin:12px 0;border-radius:0;border-left:0;border-right:0;padding:32px 16px;}}
+.nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;}
+.nav a{color:var(--ink);text-decoration:none;font-weight:500;}
+.nav a:hover{color:var(--acc);}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:clamp(64px,12vw,140px) 24px;text-align:center;}
+.inner{max-width:640px;width:100%;}
+h1{font-weight:700;font-size:clamp(40px,7vw,72px);line-height:1.04;letter-spacing:-.04em;margin-bottom:16px;}
+p{font-size:clamp(17px,2vw,21px);color:var(--muted);margin-bottom:32px;}
+form{display:flex;align-items:center;gap:8px;max-width:560px;margin:0 auto 24px;padding:6px 6px 6px 20px;background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:980px;box-shadow:0 2px 6px rgba(0,0,0,.05),0 20px 44px rgba(0,0,0,.10);}
+form:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px rgba(0,102,204,.22),0 20px 44px rgba(0,0,0,.10);}
+input{flex:1;min-width:0;height:44px;border:0;outline:0;font:inherit;font-size:16px;background:transparent;color:var(--ink);}
+button{height:44px;padding:0 22px;font:inherit;font-size:15px;font-weight:600;color:#fff;background:var(--acc);border:0;border-radius:980px;cursor:pointer;}
+button:hover{background:var(--acc-h);}
+.links{font-size:15px;color:var(--muted);margin:0;}
+.links a{color:var(--acc);text-decoration:none;}
+.links a:hover{text-decoration:underline;}
+footer{border-top:1px solid var(--rim);padding:28px 24px 36px;font-size:13px;color:var(--muted);}
+footer .f-in{max-width:1180px;margin:0 auto;}
+footer p{font-size:13px;margin:0 0 10px;max-width:72ch;color:var(--muted);}
+footer a{color:var(--muted);}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid rgba(0,102,204,.5);outline-offset:2px;}
+@media(max-width:860px){.nav{display:none;}}
 </style>
 </head>
 <body>
-<header class="bar">
+<header class="bar"><div class="bar-in">
   <a class="brand" href="/?home=1"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="16" fill="#0f2540"/><circle cx="50" cy="50" r="22" fill="none" stroke="#e4c477" stroke-width="3"/><circle cx="50" cy="50" r="5.5" fill="#e4c477"/></svg>AcqVault</a>
-  <nav class="nav" aria-label="Sections"><a href="/library">Library</a><a href="/study">Study</a><a href="/source-selection">Source Selection</a><a href="/deviations">Deviations</a><a href="/changes">Changes</a></nav>
-</header>
+  <nav class="nav" aria-label="Sections"><a href="/#market-research">Market Research</a><a href="/#spending-dashboard">Spending</a><a href="/library">Library</a><a href="/study">Study</a><a href="/#toolkit">Toolkit</a><a href="/source-selection">Source Selection</a><a href="/deviations">Deviations</a><a href="/changes">Changes</a></nav>
+</div></header>
 <main><div class="inner">
   <h1>Page not found</h1>
-  <p>The address may be out of date. Search the regulations or go to the Library.</p>
-  <form action="/" method="get" role="search"><input type="search" name="q" aria-label="Search the regulations" placeholder="Search the RFO, R-DFARS and other sources"><button type="submit">Search</button></form>
+  <p>The address may be out of date. Search the regulations instead.</p>
+  <form action="/" method="get" role="search"><input type="search" name="q" aria-label="Search the regulations" placeholder="Search the RFO, R-DFARS and more"><button type="submit">Search</button></form>
   <p class="links"><a href="/rfo">RFO</a> · <a href="/r-dfars">R-DFARS</a> · <a href="/library">Library</a> · <a href="/study">Study</a></p>
 </div></main>
-<footer>AcqVault is an unofficial research aid, not an official source. Verify against the official text at acquisition.gov.</footer>
+<footer><div class="f-in">
+  <p>AcqVault is an <strong>unofficial research aid</strong>, not legal advice and not an official source. Verify against the official text at <a href="https://www.acquisition.gov/far-overhaul" rel="noopener">acquisition.gov</a>.</p>
+  <p>&copy; 2026 AcqVault</p>
+</div></footer>
 </body>
 </html>

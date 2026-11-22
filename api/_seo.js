@@ -183,7 +183,7 @@ function lastReindexed() {
 function siteFooter(source, lead) {
   const when = lastReindexed();
   return `${lead || ''}<p class="sfoot-legal">AcqVault is an <strong>unofficial research aid</strong>, not legal advice and not an official source. ${authorityLine(source)} Always verify before relying on any result in a contract file.</p>
-<nav class="sfoot-links" aria-label="Site"><a href="/what-is-the-rfo">What is the RFO</a><a href="/deviations">Deviations</a><a href="/changes">What changed</a><a href="/library">Library</a><a href="/study">Study</a><a href="/?feedback=1">Feedback</a></nav>
+<nav class="sfoot-links" aria-label="Site"><a href="/what-is-the-rfo">What is the RFO</a><a href="/deviations">Deviations</a><a href="/changes">What changed</a><a href="/library">Library</a><a href="/study">Study</a><a href="/?feedback=1">Feedback</a><a href="https://github.com/AcqVault/acqvault" rel="noopener">GitHub</a></nav>
 <p class="sfoot-meta">${when ? `Last re-indexed ${when} · ` : ''}© ${new Date().getUTCFullYear()} AcqVault</p>`;
 }
 function hubUnit(source, n) {
@@ -1283,7 +1283,8 @@ mark.pn-mark.active{background:var(--brass-bright);box-shadow:0 0 0 2px rgba(var
 // Every shell() page used to get Home + Search and nothing else, so a reader on a
 // part page had no route to Study, Library or the deviations index. The current
 // page is marked from `canonical` rather than a new argument at 8 call sites.
-const NAV = [['/library','Library'],['/study','Study'],['/#toolkit','Toolkit'],['/source-selection','Source Selection'],['/deviations','Deviations'],['/changes','Changes'],['/#market-research','Market Research'],['/#spending-dashboard','Spending']];
+// Same order as home: the sections as you scroll down, then the stand-alone pages.
+const NAV = [['/#market-research','Market Research'],['/#spending-dashboard','Spending'],['/library','Library'],['/study','Study'],['/#toolkit','Toolkit'],['/source-selection','Source Selection'],['/deviations','Deviations'],['/changes','Changes']];
 function navLinks(canonical) {
   const here = String(canonical || '').replace(SITE, '').replace(/[?#].*$/, '').replace(/\/$/, '');
   const link = (href, label) => {

@@ -4366,7 +4366,7 @@ function openFeedback() {
   document.getElementById('feedback-form').style.display = '';
   document.getElementById('feedback-success').style.display = 'none';
   const btn = document.getElementById('fb-submit');
-  btn.textContent = 'Send Feedback'; btn.disabled = false;
+  btn.textContent = 'Send feedback'; btn.disabled = false;
   const modal = document.getElementById('feedback-modal');
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
@@ -4408,11 +4408,11 @@ document.getElementById('feedback-form').addEventListener('submit', async e => {
       setTimeout(closeFeedback, 3200);
     } else {
       const data = await res.json().catch(() => ({}));
-      btn.disabled = false; btn.textContent = 'Send Feedback';
+      btn.disabled = false; btn.textContent = 'Send feedback';
       showErr(data.error || 'Could not send right now — please try again.');
     }
   } catch {
-    btn.disabled = false; btn.textContent = 'Send Feedback';
+    btn.disabled = false; btn.textContent = 'Send feedback';
     showErr('Could not send — check your connection and try again.');
   }
 });
