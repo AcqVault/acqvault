@@ -2646,3 +2646,36 @@ html .lband-inner{max-width:calc(var(--edge) + 48px)!important;}
 html footer.lband{background:transparent!important;border-top:1px solid var(--rim)!important;}
 html .lband-inner{padding-left:24px!important;padding-right:24px!important;}
 html .wrap footer{padding-left:0!important;padding-right:0!important;}
+/* segmented controls: white text only on the pill; hover is a light tint */
+html .hero .mode-btn.active:not(.on-glider){color:var(--ink)!important;}
+html .mode-toggle.seg .mode-btn:not(.on-glider):hover{background:rgba(0,0,0,.05)!important;}
+
+/* ── skill audits (web-design-guidelines + fixing-accessibility), 22 Nov 2026 ── */
+/* phone menu: a visible way out for touch screen-reader users */
+html .mm-close{display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:2px 2px 4px auto;border:0;border-radius:50%;background:var(--pg);color:var(--ink);cursor:pointer;}
+html .mm-close:hover{background:#e8e8ed;}
+/* footer actions look like the footer links */
+html footer .sfoot-links button{font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;}
+html footer .sfoot-links button:hover{color:var(--acc);}
+/* scroll inside drawers and sheets stays inside them */
+html :is(.drawer-body,#drawer,.market-board-body,.market-board-tray,.saved-body,.saved-panel,.mobile-menu,.modal-box,.ss-modal,.lnav-sheet){overscroll-behavior:contain;}
+/* no double-tap zoom delay on controls */
+html :is(a,button,input,select,textarea,summary,label,[role="button"]){touch-action:manipulation;}
+/* counters don't jitter */
+html :is(.search-count,.result-count-label,.reader-find-count,.drawer-filter-count,.br-part-search-count,.market-results-count,.nav-saved-count,.hero-statstrip-count){font-variant-numeric:tabular-nums;}
+/* headings wrap evenly */
+html :is(h1,h2,.sec-head,.tile-title){text-wrap:balance;}
+html .thr-row:focus-visible{outline:3px solid var(--ring)!important;outline-offset:2px;border-radius:8px;}
+/* Study course covers: the dark tile, with the dark-tile highlight (5.6:1), like the Library covers */
+html .st-tcover{background:var(--tile)!important;}
+html .st-tcover-vol{color:var(--tile-hl)!important;letter-spacing:.02em!important;}
+html:root{--smoke:var(--tile);}
+html .st-sim-feature{background:var(--tile)!important;border-color:transparent!important;}
+/* contrast sweep warnings (state_contrast.mjs), 22 Nov 2026 */
+html mark{color:var(--ink)!important;}
+html .ptoc a:hover{background:rgba(0,0,0,.05)!important;}
+html .ptoc a.ptoc-active{background:rgba(0,102,204,.09)!important;}
+html .ptoc a:is(:hover,.ptoc-active) .n{color:var(--ink)!important;}
+html .nav-saved-btn:hover{background:var(--pg)!important;}
+html .nav-saved-btn .nav-saved-label{color:var(--ink)!important;}
+html :is(table tr:hover,table tr:hover td){background-color:var(--pg)!important;}

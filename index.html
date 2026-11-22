@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="description" content="AcqVault — free full-text search across all eight official sources: the Revolutionary FAR Overhaul (RFO), R-DFARS deviations, the FAR Companion, Category Management guidance, DAFI 63-138, the DoW FMR, DoD source selection procedures, and the R-DFARS PGI. Built for the acquisition community.">
 <link rel="canonical" href="https://www.acqvault.com/">
-<meta name="theme-color" content="#0f2540">
+<meta name="theme-color" content="#f5f5f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AcqVault">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -36,7 +36,7 @@
 <link rel="preload" href="/assets/fonts/source-serif4-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://api.usaspending.gov" crossorigin>
 <link rel="stylesheet" href="/assets/app.css?v=f17c8014d896">
-<link rel="stylesheet" href="/assets/glass.css?v=b41533002a83">
+<link rel="stylesheet" href="/assets/glass.css?v=875c4c94eb22">
 </head>
 <body data-xlsx="/assets/xlsxgen.js?v=720c18864031">
 
@@ -50,13 +50,13 @@
     <div class="modal-header"><h3>Send feedback</h3><button class="modal-close" data-action="close-feedback" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
     <p class="modal-sub">Name and email are optional — only needed if you'd like a follow-up.</p>
     <form id="feedback-form">
-      <div class="form-group"><label for="fb-name">Name <span class="optional">(optional)</span></label><input type="text" id="fb-name" placeholder="Your name" autocomplete="off" /></div>
-      <div class="form-group"><label for="fb-email">Email <span class="optional">(optional)</span></label><input type="email" id="fb-email" placeholder="your@email.com" autocomplete="off" /></div>
-      <div class="form-group"><label for="fb-message">Feedback</label><textarea id="fb-message" rows="4" placeholder="What's working, what isn't, what you'd add…" required></textarea></div>
+      <div class="form-group"><label for="fb-name">Name <span class="optional">(optional)</span></label><input type="text" id="fb-name" name="name" placeholder="Your name" autocomplete="name" /></div>
+      <div class="form-group"><label for="fb-email">Email <span class="optional">(optional)</span></label><input type="email" id="fb-email" name="email" placeholder="your@email.com" autocomplete="email" spellcheck="false" /></div>
+      <div class="form-group"><label for="fb-message">Feedback</label><textarea id="fb-message" name="message" aria-describedby="feedback-error" rows="4" placeholder="What's working, what isn't, what you'd add…" required></textarea></div>
       <button type="submit" class="feedback-submit" id="fb-submit">Send feedback</button>
     </form>
     <div class="feedback-error" id="feedback-error" role="alert" hidden></div>
-    <div class="feedback-success" id="feedback-success"><div class="success-icon">✓</div><strong>Thanks — got it.</strong><p>Your feedback goes directly to Iz.</p></div>
+    <div class="feedback-success" id="feedback-success" role="status" tabindex="-1"><div class="success-icon">✓</div><strong>Thanks — got it.</strong><p>Your feedback goes directly to Iz.</p></div>
   </div>
 </div>
 
@@ -89,6 +89,7 @@
 <!-- MOBILE MENU (≤768px) -->
 <div class="mobile-menu-backdrop" id="mobile-menu-backdrop" hidden></div>
 <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <button type="button" class="mm-close" aria-label="Close menu"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   <div class="mobile-menu-list" id="mobile-menu-list"></div>
 </div>
 
@@ -106,11 +107,11 @@
       </div>
 
       <!-- mode tabs (Search / Browse / Full Text) sit above the field they switch -->
-      <div class="hero-command-dock hero-command-dock-b" aria-label="Search modes and live sources">
+      <div class="hero-command-dock hero-command-dock-b" role="group" aria-label="Search modes and live sources">
         <div class="mode-toggle">
           <button type="button" class="mode-btn active" id="mode-search" aria-pressed="true" data-action="set-mode" data-arg="search"><svg class="mode-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg> Search</button>
           <div class="browse-source-picker">
-            <button type="button" class="mode-btn" id="mode-browse" aria-pressed="false" aria-haspopup="true" aria-expanded="false" data-action="toggle-browse-menu"><svg class="mode-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg> <span class="mode-btn-long">Browse by source</span><span class="mode-btn-short">Browse</span></button>
+            <button type="button" class="mode-btn" id="mode-browse" aria-pressed="false" aria-expanded="false" aria-controls="browse-source-menu" data-action="toggle-browse-menu"><svg class="mode-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg> <span class="mode-btn-long">Browse by source</span><span class="mode-btn-short">Browse</span></button>
             <div class="browse-source-menu" id="browse-source-menu" role="group" aria-label="Browse by source or regulation">
               <button type="button" data-action="choose-browse-source" data-arg="rfo"><span>RFO</span><small>Live</small></button>
               <button type="button" data-action="choose-browse-source" data-arg="r-dfars"><span>R-DFARS</span><small>Live</small></button>
@@ -139,7 +140,7 @@
         <div class="search-suggest" id="search-suggest" role="listbox" aria-label="Section suggestions" hidden></div>
       </div>
 
-      <p class="hero-try" aria-label="Example searches">Try: <button type="button" class="trylink" data-action="example-query" data-query="commercial item determination threshold">commercial item determination threshold</button> · <button type="button" class="trylink" data-action="example-query" data-query="R-DFARS 252.204">R-DFARS 252.204</button> · <button type="button" class="trylink" data-action="example-query" data-query="sole source justification">sole source justification</button> · <button type="button" class="trylink" data-action="example-query" data-query="commercial solutions opening">commercial solutions opening</button></p>
+      <p class="hero-try" role="group" aria-label="Example searches">Try: <button type="button" class="trylink" data-action="example-query" data-query="commercial item determination threshold">commercial item determination threshold</button> · <button type="button" class="trylink" data-action="example-query" data-query="R-DFARS 252.204">R-DFARS 252.204</button> · <button type="button" class="trylink" data-action="example-query" data-query="sole source justification">sole source justification</button> · <button type="button" class="trylink" data-action="example-query" data-query="commercial solutions opening">commercial solutions opening</button></p>
 
       <!-- Newcomer orientation (dismissible once) -->
       <div class="hero-newhere" id="hero-newhere">
@@ -152,7 +153,7 @@
       <div class="hero-statstrip">
         <span class="hero-statstrip-count"><strong>6,407</strong> indexed sections</span>
         <span class="hero-statstrip-div"></span>
-        <div class="hero-source-strip" aria-label="Live sources">
+        <div class="hero-source-strip" role="group" aria-label="Live sources">
           <span class="hero-live-label"><span class="hero-live-dot"></span>Live sources</span><b>RFO</b><b>R-DFARS</b><b>R-DFARS PGI</b><b>FAR Companion</b><b>Category Mgmt</b><b>DAFI 63-138</b><b>DoW FMR</b><b>Source Selection</b><span class="hero-live-count">8 live</span>
         </div>
       </div>
@@ -179,14 +180,14 @@
       <div class="tile-head"><h2 class="tile-title">Live Air Force spending</h2><p class="tile-sub">Live from USAspending.gov.</p></div>
       <aside class="hero-instrument" aria-label="Department of the Air Force contract spending, live from USAspending.gov">
           <section class="hi-sec hi-oblig" aria-labelledby="hi-oblig-h">
-            <h2 class="hi-title" id="hi-oblig-h"><span id="st-fy-label">FY</span> Air Force contract obligations</h2>
+            <h3 class="hi-title" id="hi-oblig-h"><span id="st-fy-label">FY</span> Air Force contract obligations</h3>
             <p class="hi-figure" id="st-obligations-num" aria-live="polite">—</p>
             <p class="hi-sub"><span id="st-asof"></span><span id="st-fy-pace-mini"></span></p>
             <div class="hi-chart" id="st-spark" role="img" aria-label="Monthly obligations by fiscal month"></div>
             <p class="hi-foot"><span id="st-fy-days"></span><span id="st-fy-pct"></span></p>
           </section>
           <section class="hi-sec hi-awards" aria-labelledby="hi-awards-h">
-            <h2 class="hi-title" id="hi-awards-h">Recent awards</h2>
+            <h3 class="hi-title" id="hi-awards-h">Recent awards</h3>
             <ol class="hi-list" id="st-awards-body"><li class="hi-loading">Loading awards…</li></ol>
             <p class="hi-source" id="st-awards-footer">USAspending.gov · recent actions</p>
           </section>
@@ -244,7 +245,7 @@
 <!-- SEARCH RESULTS -->
 <div id="results-section">
   <div class="results-inner">
-    <div class="filter-bar" aria-label="Search filters">
+    <div class="filter-bar" role="group" aria-label="Search filters">
       <div class="filter-group filter-group-wide">
         <span class="filter-label">Live sources</span>
         <div id="source-filters" class="filter-pill-row">
@@ -265,7 +266,7 @@
     </div>
     <div class="result-meta"><div class="result-count-label" id="result-count-label" role="status" aria-live="polite" aria-atomic="true"></div><button class="save-search-btn" id="save-search-btn" type="button" aria-pressed="false">☆ Save this search</button></div>
     <div id="acr-suggest" class="acr-suggest" role="note" hidden></div>
-    <div id="results-list" class="results-list" aria-label="Search results"></div>
+    <div id="results-list" class="results-list" role="group" aria-label="Search results"></div>
   </div>
 </div>
 
@@ -314,11 +315,11 @@
       <p class="fulltext-sub">Each document compiles all indexed content in sequential part order, with an AcqVault watermark. Updated monthly alongside the index.</p>
     </div>
     <div class="fulltext-cards">
-      <div class="fulltext-card"><span class="fulltext-card-tag ft-tag-rfo">RFO</span><div class="fulltext-card-name">Revolutionary FAR Overhaul</div><div class="fulltext-card-meta"><span>49 parts covered</span><span>Parts 1–53</span><span>Federal Register rules</span><span>Updated monthly</span></div><a class="fulltext-dl-btn" href="/pdfs/rfo.pdf" download="AcqVault-RFO.pdf" target="_blank" rel="noopener">↓ Download PDF</a></div>
-      <div class="fulltext-card"><span class="fulltext-card-tag ft-tag-rdfars">R-DFARS</span><div class="fulltext-card-name">R-DFARS</div><div class="fulltext-card-meta"><span>47 parts covered</span><span>Parts 201–270</span><span>DoD deviation documents</span><span>Updated monthly</span></div><a class="fulltext-dl-btn" href="/pdfs/r-dfars.pdf" download="AcqVault-R-DFARS.pdf" target="_blank" rel="noopener">↓ Download PDF</a></div>
-      <div class="fulltext-card"><span class="fulltext-card-tag ft-tag-fc">FAR Companion</span><div class="fulltext-card-name">FAR Companion</div><div class="fulltext-card-meta"><span>40 parts covered</span><span>Parts 1–52</span><span>Version 2.0 — FAR Council</span><span>Updated monthly</span></div><a class="fulltext-dl-btn" href="/pdfs/far-companion.pdf" download="AcqVault-FAR-Companion.pdf" target="_blank" rel="noopener">↓ Download PDF</a></div>
-      <div class="fulltext-card"><span class="fulltext-card-tag" style="background:var(--cm-bg);color:var(--cm-txt);">Category Management Buying Guide</span><div class="fulltext-card-name">Category Management Buying Guide</div><div class="fulltext-card-meta"><span>12 sections covered</span><span>Beta 0.1</span><span>FAR Council</span><span>October 30, 2025</span></div><a class="fulltext-dl-btn" href="/pdfs/category-management-buying-guide.pdf" download="AcqVault-Category-Management-Buying-Guide.pdf" target="_blank" rel="noopener">↓ Download PDF</a></div>
-      <div class="fulltext-card"><span class="fulltext-card-tag" style="background:var(--dafi-bg);color:var(--dafi-txt);">DAFI 63-138</span><div class="fulltext-card-name">Acquisition of Services</div><div class="fulltext-card-meta"><span>41 sections covered</span><span>6 chapters</span><span>Department of the Air Force</span><span>January 2, 2024</span></div><a class="fulltext-dl-btn" href="/pdfs/dafi63-138.pdf" download="AcqVault-DAFI-63-138.pdf" target="_blank" rel="noopener">↓ Download PDF</a></div>
+      <div class="fulltext-card"><span class="fulltext-card-tag ft-tag-rfo">RFO</span><div class="fulltext-card-name">Revolutionary FAR Overhaul</div><div class="fulltext-card-meta"><span>49 parts covered</span><span>Parts 1–53</span><span>Federal Register rules</span><span>Updated monthly</span></div><a class="fulltext-dl-btn" href="/pdfs/rfo.pdf" download="AcqVault-RFO.pdf" target="_blank" rel="noopener"><span aria-hidden="true">↓</span> Download PDF</a></div>
+      <div class="fulltext-card"><span class="fulltext-card-tag ft-tag-rdfars">R-DFARS</span><div class="fulltext-card-name">R-DFARS</div><div class="fulltext-card-meta"><span>47 parts covered</span><span>Parts 201–270</span><span>DoD deviation documents</span><span>Updated monthly</span></div><a class="fulltext-dl-btn" href="/pdfs/r-dfars.pdf" download="AcqVault-R-DFARS.pdf" target="_blank" rel="noopener"><span aria-hidden="true">↓</span> Download PDF</a></div>
+      <div class="fulltext-card"><span class="fulltext-card-tag ft-tag-fc">FAR Companion</span><div class="fulltext-card-name">FAR Companion</div><div class="fulltext-card-meta"><span>40 parts covered</span><span>Parts 1–52</span><span>Version 2.0 — FAR Council</span><span>Updated monthly</span></div><a class="fulltext-dl-btn" href="/pdfs/far-companion.pdf" download="AcqVault-FAR-Companion.pdf" target="_blank" rel="noopener"><span aria-hidden="true">↓</span> Download PDF</a></div>
+      <div class="fulltext-card"><span class="fulltext-card-tag" style="background:var(--cm-bg);color:var(--cm-txt);">Category Management Buying Guide</span><div class="fulltext-card-name">Category Management Buying Guide</div><div class="fulltext-card-meta"><span>12 sections covered</span><span>Beta 0.1</span><span>FAR Council</span><span>October 30, 2025</span></div><a class="fulltext-dl-btn" href="/pdfs/category-management-buying-guide.pdf" download="AcqVault-Category-Management-Buying-Guide.pdf" target="_blank" rel="noopener"><span aria-hidden="true">↓</span> Download PDF</a></div>
+      <div class="fulltext-card"><span class="fulltext-card-tag" style="background:var(--dafi-bg);color:var(--dafi-txt);">DAFI 63-138</span><div class="fulltext-card-name">Acquisition of Services</div><div class="fulltext-card-meta"><span>41 sections covered</span><span>6 chapters</span><span>Department of the Air Force</span><span>January 2, 2024</span></div><a class="fulltext-dl-btn" href="/pdfs/dafi63-138.pdf" download="AcqVault-DAFI-63-138.pdf" target="_blank" rel="noopener"><span aria-hidden="true">↓</span> Download PDF</a></div>
     </div>
     <div class="fulltext-note"><strong>How these are generated:</strong> A workflow runs on the 1st of every month and recompiles the RFO, R-DFARS, and FAR Companion PDFs in sequential part order. The Category Management and DAFI 63-138 files are point-in-time snapshots dated above. Every page carries an AcqVault.com watermark, and all are served as static files from AcqVault — no server, no CAC, no login.</div>
     <div class="fulltext-section-label">Browse-only sources</div>
@@ -343,7 +344,7 @@
         </div>
         <div class="market-query">
           <span aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block;"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></span>
-          <input type="text" placeholder="Search a requirement (e.g. base operations support)" aria-label="Market research query" id="market-query-input" />
+          <input type="text" placeholder="Search a requirement, e.g. base operations support…" aria-label="Market research query" id="market-query-input" />
           <button class="market-btn" type="button" id="market-snapshot-btn">Search market</button>
         </div>
         <p class="market-query-hint">Keyword matches the notice <strong>title</strong>. Add a NAICS or PSC code for a whole-market scan across awards and closed notices.</p>
@@ -411,7 +412,7 @@
         <div class="lib-feature-body">
           <span class="lib-feature-title">Contracting Foundations</span>
           <span class="lib-feature-sub">The essentials, start to finish — for anyone new to acquisition.</span>
-          <span class="lib-feature-foot"><span class="lib-feature-meta">PDF · 36 pp</span><span class="lib-dl-btn">Download ↓</span></span>
+          <span class="lib-feature-foot"><span class="lib-feature-meta">PDF · 36 pp</span><span class="lib-dl-btn">Download <span aria-hidden="true">↓</span></span></span>
         </div>
       </a>
       <a class="lib-feature lib-feature--guide" href="/pdfs/acqvault-field-guide-vol-2.pdf?v=6" download="AcqVault-Field-Guide-Vol-2.pdf" rel="noopener">
@@ -423,7 +424,7 @@
         <div class="lib-feature-body">
           <span class="lib-feature-title">The Unlimited Warrant Board</span>
           <span class="lib-feature-sub">Board-ready prep with Know-Cold and self-test layers.</span>
-          <span class="lib-feature-foot"><span class="lib-feature-meta">PDF · 99 pp</span><span class="lib-dl-btn">Download ↓</span></span>
+          <span class="lib-feature-foot"><span class="lib-feature-meta">PDF · 99 pp</span><span class="lib-dl-btn">Download <span aria-hidden="true">↓</span></span></span>
         </div>
       </a>
       <a class="lib-feature lib-feature--tmpl" href="/pdfs/casper-mfr-template.pdf?v=2" download="AcqVault-CASPER-MFR-Template.pdf" rel="noopener">
@@ -435,7 +436,7 @@
         <div class="lib-feature-body">
           <span class="lib-feature-title">CASPER MFR</span>
           <span class="lib-feature-sub">Contract Acquisition Strategy, Pricing &amp; Execution Review.</span>
-          <span class="lib-feature-foot"><span class="lib-feature-meta">Interactive PDF · 5 pp</span><span class="lib-dl-btn">Download ↓</span></span>
+          <span class="lib-feature-foot"><span class="lib-feature-meta">Interactive PDF · 5 pp</span><span class="lib-dl-btn">Download <span aria-hidden="true">↓</span></span></span>
         </div>
       </a>
     </div>
@@ -471,7 +472,7 @@
       </div>
       <p class="study-me" id="study-me" hidden></p>
     </div>
-    <div class="study-modes" aria-label="Ways to study">
+    <div class="study-modes" role="group" aria-label="Ways to study">
       <a class="study-mode" href="/study">
         <span class="study-mode-kick">Learn</span>
         <span class="study-mode-name">Foundations &rarr; The Board</span>
@@ -492,13 +493,13 @@
     <h2 class="sec-head">Other official sites</h2>
     <p class="sec-sub sec-sub-dark">The official sites an acquisition professional opens most often.</p>
     <div class="quick-links-grid">
-      <a class="ql-card" href="https://www.acquisition.gov" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">Regs</span></div><div class="ql-name">Acquisition.gov</div><div class="ql-desc">RFO, R-DFARS, FAR Companion, and acquisition policy — the authoritative regulatory source.</div><div class="ql-brand ql-brand-dark ql-brand-acq"><span class="ql-seal"></span><span class="ql-wordmark">Acquisition.gov</span></div><div class="ql-action"><span>Primary source</span><span class="ql-arrow">↗</span></div></a>
-      <a class="ql-card d1" href="https://sam.gov" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">Awards</span></div><div class="ql-name">SAM.gov</div><div class="ql-desc">Contract opportunities, solicitations, entity registrations, and federal award data.</div><div class="ql-brand ql-brand-lightblue ql-brand-sam"><span class="bars"><span></span><span></span><span></span></span><span class="ql-wordmark">SAM<b>.</b>gov</span></div><div class="ql-action"><span>Opportunities</span><span class="ql-arrow">↗</span></div></a>
-      <a class="ql-card d2" href="https://kthq.org/index.html" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">Tools</span></div><div class="ql-name">KT HQ</div><div class="ql-desc">Knowledge tools, templates, and acquisition resources for contracting professionals.</div><div class="ql-brand ql-brand-dark ql-brand-kthq"><span class="ql-wordmark">KTHQ<small>ContractingHQ</small></span></div><div class="ql-action"><span>Templates</span><span class="ql-arrow">↗</span></div></a>
-      <a class="ql-card" href="https://www.gao.gov/legal/bid-protests/search" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">Protests</span></div><div class="ql-name">GAO Search Decisions</div><div class="ql-desc">Search bid protest decisions and dockets — the practical GAO entry point for contracting research.</div><div class="ql-brand ql-brand-dark ql-brand-gao"><span class="ql-wordmark">GAO<small>U.S. Government Accountability Office</small></span></div><div class="ql-action"><span>Dockets</span><span class="ql-arrow">↗</span></div></a>
-      <a class="ql-card d1" href="https://piee.eb.mil" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">DoD</span></div><div class="ql-name">PIEE</div><div class="ql-desc">Procurement Integrated Enterprise Environment — CPARS, JAM, WAWF, and DoD contracting systems.</div><div class="ql-brand ql-brand-piee"><span class="ql-mini-seal"></span><span class="ql-wordmark">PIEE<small>Procurement Integrated Enterprise Environment</small></span></div><div class="ql-action"><span>Systems</span><span class="ql-arrow">↗</span></div></a>
-      <a class="ql-card d2" href="https://www.dau.edu" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">Learn</span></div><div class="ql-name">Warfighting Acquisition University</div><div class="ql-desc">DAU learning, training, and acquisition knowledge resources for the defense workforce.</div><div class="ql-brand ql-brand-wau"><span class="ql-wau-mark"></span><span class="ql-wordmark">Warfighting<br><b>Acquisition</b><br>University</span></div><div class="ql-action"><span>Training</span><span class="ql-arrow">↗</span></div></a>
-      <a class="ql-card d1" href="https://usaf.dps.mil/sites/AFCC/AQCP/KnowledgeCenter/SitePages/DAF-Contracting-Compass.aspx" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">DAF</span></div><div class="ql-name">DAF Contracting Compass</div><div class="ql-desc">The Air Force contracting knowledge center — policy, guidance, templates, and how-tos, all in one place. CAC required.</div><div class="ql-brand ql-brand-dark ql-brand-compass"><span class="ql-compass-rose" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="rgba(var(--brass-bright-rgb),0.45)" stroke-width="1"/><path d="M16 7.5 L18.4 13.6 L24.5 16 L18.4 18.4 L16 24.5 L13.6 18.4 L7.5 16 L13.6 13.6 Z" fill="rgba(var(--brass-bright-rgb),0.5)" transform="rotate(45 16 16)"/><path d="M16 3 L19 13 L29 16 L19 19 L16 29 L13 19 L3 16 L13 13 Z" fill="#e4c477"/><circle cx="16" cy="16" r="1.6" fill="#142f4d"/></svg></span><span class="ql-wordmark">Compass<small>Department of the Air Force</small></span></div><div class="ql-action"><span>Guidance</span><span class="ql-arrow">↗</span></div></a>
+      <a class="ql-card" href="https://www.acquisition.gov" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">Regs</span></div><div class="ql-name">Acquisition.gov</div><div class="ql-desc">RFO, R-DFARS, FAR Companion, and acquisition policy — the authoritative regulatory source.</div><div class="ql-brand ql-brand-dark ql-brand-acq"><span class="ql-seal"></span><span class="ql-wordmark">Acquisition.gov</span></div><div class="ql-action"><span>Primary source</span><span class="ql-arrow" aria-hidden="true">↗</span></div></a>
+      <a class="ql-card d1" href="https://sam.gov" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">Awards</span></div><div class="ql-name">SAM.gov</div><div class="ql-desc">Contract opportunities, solicitations, entity registrations, and federal award data.</div><div class="ql-brand ql-brand-lightblue ql-brand-sam"><span class="bars"><span></span><span></span><span></span></span><span class="ql-wordmark">SAM<b>.</b>gov</span></div><div class="ql-action"><span>Opportunities</span><span class="ql-arrow" aria-hidden="true">↗</span></div></a>
+      <a class="ql-card d2" href="https://kthq.org/index.html" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">Tools</span></div><div class="ql-name">KT HQ</div><div class="ql-desc">Knowledge tools, templates, and acquisition resources for contracting professionals.</div><div class="ql-brand ql-brand-dark ql-brand-kthq"><span class="ql-wordmark">KTHQ<small>ContractingHQ</small></span></div><div class="ql-action"><span>Templates</span><span class="ql-arrow" aria-hidden="true">↗</span></div></a>
+      <a class="ql-card" href="https://www.gao.gov/legal/bid-protests/search" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">Protests</span></div><div class="ql-name">GAO Search Decisions</div><div class="ql-desc">Search bid protest decisions and dockets — the practical GAO entry point for contracting research.</div><div class="ql-brand ql-brand-dark ql-brand-gao"><span class="ql-wordmark">GAO<small>U.S. Government Accountability Office</small></span></div><div class="ql-action"><span>Dockets</span><span class="ql-arrow" aria-hidden="true">↗</span></div></a>
+      <a class="ql-card d1" href="https://piee.eb.mil" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">DoD</span></div><div class="ql-name">PIEE</div><div class="ql-desc">Procurement Integrated Enterprise Environment — CPARS, JAM, WAWF, and DoD contracting systems.</div><div class="ql-brand ql-brand-piee"><span class="ql-mini-seal"></span><span class="ql-wordmark">PIEE<small>Procurement Integrated Enterprise Environment</small></span></div><div class="ql-action"><span>Systems</span><span class="ql-arrow" aria-hidden="true">↗</span></div></a>
+      <a class="ql-card d2" href="https://www.dau.edu" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">Learn</span></div><div class="ql-name">Warfighting Acquisition University</div><div class="ql-desc">DAU learning, training, and acquisition knowledge resources for the defense workforce.</div><div class="ql-brand ql-brand-wau"><span class="ql-wau-mark"></span><span class="ql-wordmark">Warfighting<br><b>Acquisition</b><br>University</span></div><div class="ql-action"><span>Training</span><span class="ql-arrow" aria-hidden="true">↗</span></div></a>
+      <a class="ql-card d1" href="https://usaf.dps.mil/sites/AFCC/AQCP/KnowledgeCenter/SitePages/DAF-Contracting-Compass.aspx" target="_blank" rel="noopener"><div class="ql-top"><span class="ql-chip">DAF</span></div><div class="ql-name">DAF Contracting Compass</div><div class="ql-desc">The Air Force contracting knowledge center — policy, guidance, templates, and how-tos, all in one place. CAC required.</div><div class="ql-brand ql-brand-dark ql-brand-compass"><span class="ql-compass-rose" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="rgba(var(--brass-bright-rgb),0.45)" stroke-width="1"/><path d="M16 7.5 L18.4 13.6 L24.5 16 L18.4 18.4 L16 24.5 L13.6 18.4 L7.5 16 L13.6 13.6 Z" fill="rgba(var(--brass-bright-rgb),0.5)" transform="rotate(45 16 16)"/><path d="M16 3 L19 13 L29 16 L19 19 L16 29 L13 19 L3 16 L13 13 Z" fill="#e4c477"/><circle cx="16" cy="16" r="1.6" fill="#142f4d"/></svg></span><span class="ql-wordmark">Compass<small>Department of the Air Force</small></span></div><div class="ql-action"><span>Guidance</span><span class="ql-arrow" aria-hidden="true">↗</span></div></a>
     </div>
   </div>
 </section>
@@ -536,7 +537,7 @@
 
 <footer>
 <p class="sfoot-legal">AcqVault is an <strong>unofficial research aid</strong>, not legal advice and not an official source. The authoritative sources are the signed DoD class deviations and the official Revolutionary FAR Overhaul text at <a href="https://www.acquisition.gov/far-overhaul" target="_blank" rel="noopener" style="text-decoration:underline;color:inherit;">acquisition.gov</a>. Always verify before relying on any result in a contract file.</p>
-<div class="sfoot-links" role="navigation" aria-label="Site"><a href="/what-is-the-rfo">What is the RFO</a><a href="/deviations">Deviations</a><a href="/changes" id="foot-changes">What changed</a><a href="/library">Library</a><a href="/study">Study</a><a href="#" data-action="open-feedback">Feedback</a><a href="https://github.com/AcqVault/acqvault" target="_blank" rel="noopener">GitHub</a></div>
+<div class="sfoot-links" role="navigation" aria-label="Site"><a href="/what-is-the-rfo">What is the RFO</a><a href="/deviations">Deviations</a><a href="/changes" id="foot-changes">What changed</a><a href="/library">Library</a><a href="/study">Study</a><button type="button" data-action="open-feedback">Feedback</button><a href="https://github.com/AcqVault/acqvault" target="_blank" rel="noopener">GitHub</a></div>
 <p class="sfoot-meta">&copy; 2026 AcqVault</p>
 </footer>
 
@@ -548,7 +549,7 @@
       <div class="reader-find" role="search">
         <span class="reader-find-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></span>
         <input type="text" class="reader-find-input" id="reader-search-input" aria-label="Search within this document" placeholder="Search within this document…" autocomplete="off" />
-        <span class="reader-find-count" id="reader-search-count"></span>
+        <span class="reader-find-count" id="reader-search-count" role="status"></span>
         <button type="button" class="reader-find-clear" id="reader-search-clear" aria-label="Clear"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       </div>
       <div class="reader-actions">
@@ -595,7 +596,7 @@
   </div>
   <div class="drawer-filter-wrap">
     <input type="text" class="drawer-filter-input" id="drawer-filter-input" placeholder="Filter within this document…" aria-label="Filter within this document" autocomplete="off" />
-    <div class="drawer-filter-count" id="drawer-filter-count"></div>
+    <div class="drawer-filter-count" id="drawer-filter-count" role="status"></div>
   </div>
   <div class="drawer-body">
     <dl>
@@ -612,11 +613,11 @@
 </div>
 
 
-<script defer src="/assets/motion.js?v=a507ad346851"></script>
+<script defer src="/assets/motion.js?v=f65de99dbcf8"></script>
 <script defer src="/assets/analytics.js?v=862faa01eea3"></script>
-<script defer src="/assets/app.js?v=52d19e1057ee"></script>
+<script defer src="/assets/app.js?v=903a44aee63c"></script>
 <script defer src="/assets/saved.js?v=93219c85e967"></script>
-<script defer src="/assets/widgets.js?v=f9bf53e55867"></script>
-<script defer src="/assets/polish.js?v=8afd617d63bc"></script>
+<script defer src="/assets/widgets.js?v=8c634965bd7e"></script>
+<script defer src="/assets/polish.js?v=f6ce7a777f12"></script>
 </body>
 </html>

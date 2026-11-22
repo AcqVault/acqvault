@@ -6,6 +6,13 @@
 (function () {
   'use strict';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // every scripted smooth scroll reads this, so Reduce Motion jumps instead of gliding
+  window.AV_SCROLL = reduce ? 'auto' : 'smooth';
+  // the top-bar menu sheet closes once focus leaves it (it covers the page while open)
+  document.addEventListener('focusout', function (e) {
+    var d = e.target.closest && e.target.closest('details.lnav-menu');
+    if (d && d.open && !d.contains(e.relatedTarget)) d.open = false;
+  });
   // grow-ins only hide their start state when they are sure to run
   if (!reduce && 'IntersectionObserver' in window) document.documentElement.classList.add('js-motion');
 

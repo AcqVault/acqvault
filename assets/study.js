@@ -570,7 +570,7 @@
         '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.4 3.1L10.8 5 8.4 7.2l.7 3.3L6 8.8l-3.1 1.7.7-3.3L1.2 5l3.4-.9z"/></svg>' +
         run + '-day streak</div>' : '') +
       '<div class="st-track-chip">' + (S.track === 'basic' ? 'Basic' : 'Advanced') +
-      ' <button class="st-link" id="st-switch">switch</button></div></div>' +
+      ' <button class="st-link" id="st-switch" aria-label="Switch track">switch</button></div></div>' +
       '<h2 class="st-h2" style="margin:0 0 14px">Review</h2>' +
       '<button class="st-daily' + (due.length ? '' : ' st-daily-dead') + '" id="m-daily"' + (due.length ? '' : ' disabled') + '><div class="st-daily-eyebrow">Today’s session · Daily Review</div>' + dailyInner + (due.length ? '<span class="st-daily-go" aria-hidden="true">→</span>' : '') + '</button>' +
       '<div class="st-modes">' +
@@ -1872,7 +1872,7 @@
     el('st-quit').onclick = function () { myEditId = null; myErr = ''; goDepth(0, view48Cons); };
     el('my-save').onclick = function () {
       var qv = el('my-q').value.trim(), av = el('my-a').value.trim(), sv = el('my-subj').value.trim();
-      if (!qv || !av) { myErr = 'A card needs both a question and an answer.'; viewMyCards(); return; }
+      if (!qv || !av) { myErr = 'A card needs both a question and an answer.'; viewMyCards(); el('my-q').value = qv; el('my-a').value = av; el('my-subj').value = sv; (qv ? el('my-a') : el('my-q')).focus(); return; }
       if (myEditId) { myUpdate(myEditId, qv, av, sv); myEditId = null; }
       else myAdd(qv, av, sv);
       viewMyCards();

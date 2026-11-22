@@ -20,7 +20,7 @@
       const r = document.getElementById('reader-search-input');
       if (r) { r.focus(); r.select(); return; }
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: (window.AV_SCROLL || 'smooth') });
     input.focus({ preventScroll: true });
     input.select();
   }
@@ -43,7 +43,8 @@ window.runExampleQuery = function (q) {
   if (typeof setMode === 'function') { try { setMode('search'); } catch (e) {} }
   input.value = q;
   input.dispatchEvent(new Event('input', { bubbles: true }));
-  input.focus();
+  // on touch screens focusing pops the keyboard over the results
+  if (window.matchMedia && matchMedia('(pointer: fine)').matches) input.focus();
 };
 
 /* ══ KINETIC LIGHT — typewriter placeholder ══════════════════

@@ -36,3 +36,10 @@ Sources: design critique (apple-design, impeccable, emil-design-eng lenses), sit
 | Phone: Toolkit section is 3,353px tall; collapse the acronym decoder | M |
 | Em-dash-heavy copy in a few cards ("Free — always") | S |
 | Dark mode (recommended later, built from the dark tile tokens) | L |
+
+## Standing QA step: interaction states
+Static screenshots missed the hero "Search" button going white-on-white (it broke only on hover, or when the layout moved after load). Before every ship, with the local server running:
+
+    node scripts/state_contrast.mjs          # add --warn to list sub-4.5:1 small text too
+
+It drives real Chrome at 1440 and 390 wide over the main pages: scrolls each page at rest, hovers every distinct control, and Tabs through focus, checking text against what is actually painted under it. Exit 1 on any text under 3:1.

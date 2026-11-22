@@ -1316,6 +1316,7 @@ function shell({ title, description, canonical, jsonld, body, wide, bleed, ogIma
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
 <meta name="color-scheme" content="light">
 <title>${esc(title)}</title>
 <meta name="description" content="${description}">
@@ -1463,7 +1464,7 @@ function renderPartPage(source, part) {
     // own beneath it. Every section deep-linking to its official anchor is worth
     // keeping; spending a full line per section to say so is not.
     const src = (d.url && !sharedUrl && !/dps\.mil/i.test(d.url))
-      ? ` <a class="srclink" href="${esc(d.url)}" rel="noopener nofollow">${srcHost(d.url)}</a>`
+      ? ` <a class="srclink" href="${esc(d.url)}" rel="noopener nofollow" aria-label="${esc(((d.title || '').split(/\s/)[0] || 'Section') + ' on ' + srcHost(d.url))}">${srcHost(d.url)}</a>`
       : '';
     const compassNote = (d.url && !sharedUrl && /dps\.mil/i.test(d.url)) ? srcref(d.url) : '';
     return `<section class="sec" id="${anchor}">

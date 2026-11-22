@@ -576,7 +576,7 @@ document.addEventListener('click', (e) => {
     case 'scroll-to': {
       e.preventDefault();
       const t = document.getElementById(el.dataset.anchor);
-      if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); jumpLight(t); }
+      if (t) { t.scrollIntoView({ behavior: (window.AV_SCROLL || 'smooth'), block: 'start' }); jumpLight(t); }
       break;
     }
     case 'print': window.print(); break;
@@ -646,7 +646,7 @@ function setMode(mode) {
       const browseEl = document.getElementById('browse-section');
       if (browseEl && !browseRestoring && !document.hidden) {
         const y = browseEl.getBoundingClientRect().top + window.scrollY - getStickyOffset() - 8;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        window.scrollTo({ top: Math.max(0, y), behavior: (window.AV_SCROLL || 'smooth') });
       }
     }, 60);
   }
@@ -656,7 +656,7 @@ function setMode(mode) {
       const ftEl = document.getElementById('fulltext-section');
       if (ftEl && !document.hidden) {
         const y = ftEl.getBoundingClientRect().top + window.scrollY - getStickyOffset() - 8;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        window.scrollTo({ top: Math.max(0, y), behavior: (window.AV_SCROLL || 'smooth') });
       }
     }, 60);
   }
@@ -1400,7 +1400,7 @@ function scrollBrowseReaderToTop() {
   if (!reader) return;
   const bar = document.querySelector('.browse-source-bar'); // sticky under the nav; two rows at ≥901px
   const y = reader.getBoundingClientRect().top + window.scrollY - getStickyOffset() - (bar ? bar.offsetHeight : 0) - 8;
-  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  window.scrollTo({ top: Math.max(0, y), behavior: (window.AV_SCROLL || 'smooth') });
 }
 
 // ── Reading wayfinding: floating back-to-top + current-section crumb ──────────
@@ -1418,7 +1418,7 @@ function scrollBrowseReaderToTop() {
       ? document.getElementById('reader-content')
       : document.getElementById('browse-reader');
     const y = anchorEl ? Math.max(0, anchorEl.getBoundingClientRect().top + window.scrollY - getStickyOffset() - 8) : 0;
-    window.scrollTo({ top: y, behavior: 'smooth' });
+    window.scrollTo({ top: y, behavior: (window.AV_SCROLL || 'smooth') });
   });
 
   const barInner = document.querySelector('.browse-source-bar-inner');
@@ -1957,7 +1957,7 @@ async function openPairedSection(source, part, anchor) {
   // per-section link, as opposed to the part-level banner.
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const t = document.getElementById(anchor);
-    if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); jumpLight(t); }
+    if (t) { t.scrollIntoView({ behavior: (window.AV_SCROLL || 'smooth'), block: 'start' }); jumpLight(t); }
   }));
 }
 
@@ -1986,7 +1986,7 @@ function buildReaderHTML(hits, source, partNum, partLabel, docCount, pairIdx) {
         if (item.type === 'subpart') {
           return `<li class="br-toc-subpart"><span class="br-toc-subpart-label">${esc(item.num)} — ${esc(item.label)}</span></li>`;
         }
-        return `<li><a class="br-toc-link" data-action="scroll-to" data-anchor="${esc(item.anchor)}" href="#">
+        return `<li><a class="br-toc-link" data-action="scroll-to" data-anchor="${esc(item.anchor)}" href="#${esc(item.anchor)}">
           <span class="br-toc-link-num">${esc(item.num || '—')}</span>
           <span class="br-toc-link-title">${esc(item.label)}</span>
         </a></li>`;
@@ -2033,7 +2033,7 @@ function buildReaderHTML(hits, source, partNum, partLabel, docCount, pairIdx) {
       // A <div role="navigation">, NOT <nav> — app.css styles bare `nav` as the
       // fixed site header, which would rip this strip out of the document flow.
       bodyHTML = `<div class="br-alt-nav" role="navigation" aria-label="Clause variants"><span class="br-alt-nav-lbl">Variants</span>${
-        altCtx.blocks.map(b => `<a href="#" data-action="scroll-to" data-anchor="${esc(b.id)}">${esc(b.label)}</a>`).join('')
+        altCtx.blocks.map(b => `<a href="#${esc(b.id)}" data-action="scroll-to" data-anchor="${esc(b.id)}">${esc(b.label)}</a>`).join('')
       }</div>` + bodyHTML;
     }
 
@@ -2077,7 +2077,7 @@ function buildReaderHTML(hits, source, partNum, partLabel, docCount, pairIdx) {
     <div class="br-part-search" id="br-part-search" role="search" aria-label="Search within this part">
       <span class="br-part-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></span>
       <input class="br-part-search-input" id="br-part-search-input" type="text" placeholder="Search within ${partWord(source)} ${esc(displayPartForSource(source, partNum))}…" autocomplete="off" spellcheck="false" aria-label="Search within this part">
-      <span class="br-part-search-count" id="br-part-search-count"></span>
+      <span class="br-part-search-count" id="br-part-search-count" role="status"></span>
       <span class="br-part-search-nav" id="br-part-search-nav" aria-label="Part search matches">
         <button type="button" class="br-part-search-step" id="br-part-search-prev" aria-label="Previous match">↑</button>
         <button type="button" class="br-part-search-step" id="br-part-search-next" aria-label="Next match">↓</button>
@@ -2168,7 +2168,7 @@ async function selectPart(tile, partNum, partLabel) {
   if (window.matchMedia('(max-width: 768px)').matches) {
     const bar = document.querySelector('.browse-source-bar');
     const readerTop = document.getElementById('browse-reader').getBoundingClientRect().top + window.scrollY - getStickyOffset() - (bar ? bar.offsetHeight : 0) - 8;
-    window.scrollTo({ top: Math.max(0, readerTop), behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(0, readerTop), behavior: (window.AV_SCROLL || 'smooth') });
   }
 
   try {
@@ -2379,7 +2379,7 @@ function generateCitation(hit) {
 }
 
 function citeBtnHTML(cite, docId) {
-  return `<button class="dc-cite-btn" data-action="copy-inline-cite" data-cite="${esc(cite)}" data-doc="${esc(docId || '')}" aria-label="Copy citation">cite</button>`;
+  return `<button class="dc-cite-btn" data-action="copy-inline-cite" data-cite="${esc(cite)}" data-doc="${esc(docId || '')}" aria-label="Copy citation ${esc(cite)}">cite</button>`;
 }
 
 function copyInlineCite(btn, citation) {
@@ -3457,8 +3457,8 @@ document.getElementById('results-list').addEventListener('click', (e) => {
   const action = b.dataset.action;
   if (action === 'all-sources') { restoreFiltersFromParam(''); if (searchInput.value.trim()) runSearch(); }
   else if (action === 'strip-legacy') { searchInput.value = b.dataset.q || ''; if (searchInput.value.trim()) runSearch(); }
-  else if (action === 'browse') { setMode('browse'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  else if (action === 'fulltext') { setMode('fulltext'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else if (action === 'browse') { setMode('browse'); window.scrollTo({ top: 0, behavior: (window.AV_SCROLL || 'smooth') }); }
+  else if (action === 'fulltext') { setMode('fulltext'); window.scrollTo({ top: 0, behavior: (window.AV_SCROLL || 'smooth') }); }
   else if (action === 'report') {
     const m = document.getElementById('fb-message');
     if (m) m.value = `Search gap: "${b.dataset.q || ''}" returned no results. Could this be added?`;
@@ -3682,7 +3682,7 @@ function filterReaderContent(q) {
   const result = filterContentRows('#reader-content', q, countEl);
   clearBtn.classList.toggle('visible', Boolean(q.trim()));
   if (q.trim() && result.firstMatch) {
-    result.firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    result.firstMatch.scrollIntoView({ behavior: (window.AV_SCROLL || 'smooth'), block: 'center' });
   }
 }
 
@@ -4002,7 +4002,7 @@ document.addEventListener('keydown', (e) => {
   if (drawer && drawer.classList.contains('open')) closeDrawer();
   const si = document.getElementById('search-input');
   if (!si) return;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: (window.AV_SCROLL || 'smooth') });
   setTimeout(() => { si.focus(); si.select(); }, 160);
 });
 
@@ -4099,7 +4099,7 @@ function activateSearch({ scrollToTop = false } = {}) {
   searchClear.classList.add('visible');
   adjustNavForAboutBar(); // the about-bar is display:none in work-mode → reclaim its height
   if (window.acqUpdateNav) window.acqUpdateNav(); // drop the dark over-hero nav in work-mode
-  if (scrollToTop) requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  if (scrollToTop) requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: (window.AV_SCROLL || 'smooth') }));
 }
 
 function deactivateSearch() {
@@ -4382,12 +4382,17 @@ function closeFeedback() {
   syncBodyScrollLock();
   releaseFocus();
 }
-document.getElementById('feedback-modal').addEventListener('click', e => { if (e.target === document.getElementById('feedback-modal')) closeFeedback(); });
+document.getElementById('feedback-modal').addEventListener('click', e => {
+  // a stray click outside must not throw away a typed message
+  if (e.target === document.getElementById('feedback-modal') && !document.getElementById('fb-message').value.trim()) closeFeedback();
+});
 document.getElementById('feedback-form').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = document.getElementById('fb-submit');
   const errEl = document.getElementById('feedback-error');
-  const showErr = (msg) => { if (errEl) { errEl.textContent = msg; errEl.hidden = false; } };
+  const msgEl = document.getElementById('fb-message');
+  const showErr = (msg) => { if (errEl) { errEl.textContent = msg; errEl.hidden = false; } msgEl.setAttribute('aria-invalid', 'true'); msgEl.focus(); };
+  msgEl.removeAttribute('aria-invalid');
   if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
   const message = document.getElementById('fb-message').value.trim();
   if (!message) { showErr('Please add a message first.'); return; }
@@ -4404,6 +4409,7 @@ document.getElementById('feedback-form').addEventListener('submit', async e => {
     if (res.ok) {
       document.getElementById('feedback-form').style.display = 'none';
       document.getElementById('feedback-success').style.display = 'block';
+      document.getElementById('feedback-success').focus();
       ['fb-name','fb-email','fb-message'].forEach(id => document.getElementById(id).value = '');
       setTimeout(closeFeedback, 3200);
     } else {
@@ -5001,11 +5007,11 @@ function initSegGlider(container, buttonSel, isActive) {
     if (a) moveTo(a, instant);
     else { container.classList.remove('glider-ready'); btns().forEach(function (b) { b.classList.remove('on-glider'); }); }
   }
-  container.addEventListener('mouseover', function (e) {
-    var b = e.target.closest(buttonSel); if (b && container.contains(b)) moveTo(b);
-  });
-  container.addEventListener('mouseleave', function () { rest(); });
+  // The pill stays on the selection (hover only tints, in CSS). Following the mouse made
+  // the selected button lose the pill but keep its white text: white on white.
   window.addEventListener('resize', function () { rest(true); }, { passive: true });
+  // Re-seat when the layout moves under it (web fonts, centring, label changes).
+  if (window.ResizeObserver) new ResizeObserver(function () { rest(true); }).observe(container);
   container._segRest = rest;
   // Position under the active button once laid out. Retry across paint + the
   // command-dock entrance animation (it has zero width at first frame).

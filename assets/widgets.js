@@ -293,9 +293,9 @@
                   <div class="tk-card-sub">RFO &amp; R-DFARS · current thresholds</div>
                 </div>
               </div>
-              <div class="thr-scope" id="thr-scope" role="tablist">
-                <button class="active" data-scope="std" role="tab" aria-selected="true">Standard</button>
-                <button data-scope="con" role="tab" aria-selected="false">Contingency / Emergency</button>
+              <div class="thr-scope" id="thr-scope" role="group" aria-label="Threshold set">
+                <button type="button" class="active" data-scope="std" aria-pressed="true">Standard</button>
+                <button type="button" data-scope="con" aria-pressed="false">Contingency / Emergency</button>
               </div>
               <div class="thr-scope-note" id="thr-scope-note"></div>
               <div class="thr-calc">
@@ -458,7 +458,7 @@
         if (!target) return;
         event.preventDefault();
         const y = target.getBoundingClientRect().top + window.scrollY - getStickyOffset() - 26;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        window.scrollTo({ top: Math.max(0, y), behavior: (window.AV_SCROLL || 'smooth') });
         history.replaceState(null, '', '#' + id);
         setActive(id);
       });
@@ -494,7 +494,7 @@
         : esc(t.name);
       const head = t.group && (i === 0 || THRESHOLDS[i - 1].group !== t.group)
         ? `<div class="thr-group">${esc(t.group)}</div>` : '';
-      return `${head}<div class="thr-row${changed && uplift ? ' changed' : ''}">
+      return `${head}<div class="thr-row${changed && uplift ? ' changed' : ''}" tabindex="0" role="button" aria-haspopup="dialog">
         <div class="thr-row-main">
           <div class="thr-row-name">${nm}</div>
           <div class="thr-row-cite">${esc(t.cite)}</div>${t.note ? `<div class="thr-row-note">${esc(t.note)}</div>` : ''}
@@ -551,7 +551,7 @@
       const input = $('#search-input'); if (input) input.value = q;
       if (typeof window.setMode === 'function') window.setMode('search');
       window.runSearch(q);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: (window.AV_SCROLL || 'smooth') });
     }
   }
   // Extra search terms so a plain-language word finds the right row even when it
@@ -707,7 +707,7 @@
     function setThrScopeButtons(sc) {
       thrScope = sc;
       scope.querySelectorAll('button[data-scope]').forEach((x) => {
-        const on = x.dataset.scope === sc; x.classList.toggle('active', on); x.setAttribute('aria-selected', on);
+        const on = x.dataset.scope === sc; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on);
       });
     }
     // Shared link (#thr=250000&scope=contingency): restore before the first render, which re-syncs the hash.
@@ -3361,9 +3361,10 @@
     }
     function copyMrNote(btn) {
       const text = mrText();
-      const done = () => { if (btn) { const o = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = o; }, 1600); } };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
-      else { try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch (e) {} }
+      const say = (label, msg) => { if (btn) { const o = btn.textContent; btn.textContent = label; setTimeout(() => { btn.textContent = o; }, 1600); } srAnnounceMR(msg); };
+      const done = () => say('Copied ✓', 'Snapshot copied'), fail = () => say('Copy failed', 'Copy failed. Select the text and copy it manually.');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail);
+      else { try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); ok ? done() : fail(); } catch (e) { fail(); } }
     }
     const srAnnounceMR = (msg) => { if (typeof window.srAnnounce === 'function') window.srAnnounce(msg); };
     function boardItemHTML(o) {
@@ -3402,15 +3403,15 @@
       boardBackdrop.classList.add('show'); boardTray.classList.add('open');
       trayOpen = true;
       boardTray.setAttribute('aria-modal', 'true');
-      boardTray.querySelector('.market-board-close')?.focus();
+      // trap first so the opener (not Close) is the element focus returns to
       if (typeof window.trapFocus === 'function') { try { window.trapFocus(boardTray); } catch (e) {} }
+      boardTray.querySelector('.market-board-close')?.focus();
     }
     function closeTray() {
       boardTray.classList.remove('open'); boardBackdrop.classList.remove('show');
       trayOpen = false;
       setTimeout(() => { if (!trayOpen) { boardTray.hidden = true; boardBackdrop.hidden = true; } }, 300);
       if (typeof window.releaseFocus === 'function') { try { window.releaseFocus(); } catch (e) {} }
-      boardBtn?.focus();
     }
     boardTray.addEventListener('click', (e) => {
       if (e.target.closest('.market-board-close')) { closeTray(); return; }
@@ -3426,11 +3427,11 @@
       const cp = e.target.closest('[data-mr-copy]'); if (cp) { copyMrNote(cp); return; }
       if (e.target.closest('[data-veh-all]')) {
         vehShowAll = true; paintVeh();
-        boardTray.querySelector('#market-veh')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        boardTray.querySelector('#market-veh')?.scrollIntoView({ behavior: (window.AV_SCROLL || 'smooth'), block: 'start' });
         return;
       }
       if (e.target.closest('[data-veh-back]')) { vehShowAll = false; vehFilter = ''; paintVeh(); return; }
-      if (e.target.closest('[data-board-clear]')) { clearBoard(); }
+      if (e.target.closest('[data-board-clear]')) { if (confirm('Clear every pinned item from the board? This cannot be undone.')) clearBoard(); }
     });
     // Browse-all filter: update only the list so the input keeps focus while typing.
     boardTray.addEventListener('input', (e) => {
@@ -3531,7 +3532,7 @@
       if (list) list.innerHTML = `<div class="market-empty"><strong>${esc(label)}</strong>${esc(message)}${opts.examples ? examplesHTML() : ''}</div>`;
     }
     function renderLoading() {
-      if (count) count.textContent = 'Searching';
+      if (count) count.textContent = 'Searching…';
       if (sub) sub.textContent = 'Searching SAM.gov through AcqVault…';
       if (list) list.innerHTML = Array.from({ length: 4 }).map(() =>
         '<div class="market-skel"><div class="market-skel-line w40"></div><div class="market-skel-line w90"></div><div class="market-skel-line w70"></div><div class="market-skel-chips"><span></span><span></span></div></div>'
@@ -3709,7 +3710,7 @@
         const c = vehCodes();
         vehShowAll = !(c.naics.length || c.psc.length);
         if (!trayOpen) openTray(); else paintVeh();
-        setTimeout(() => { boardTray.querySelector('#market-veh')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+        setTimeout(() => { boardTray.querySelector('#market-veh')?.scrollIntoView({ behavior: (window.AV_SCROLL || 'smooth'), block: 'start' }); }, 120);
       }
       vehBtn.addEventListener('click', openVehicles);
       document.getElementById('market-veh-chip')?.addEventListener('click', openVehicles);
@@ -3766,6 +3767,7 @@
       if (typeof window.trapFocus === 'function') { try { window.trapFocus(menu); } catch (e) {} }
       const first = list.querySelector('.mm-link'); if (first) first.focus();
     }
+    menu.querySelector('.mm-close')?.addEventListener('click', () => close());
     function close() {
       if (!isOpen) return;
       isOpen = false;
@@ -3793,7 +3795,7 @@
         close();
         if (target) setTimeout(() => {
           const off = (typeof getStickyOffset === 'function' ? getStickyOffset() : 70) + 26;
-          window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - off), behavior: 'smooth' });
+          window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - off), behavior: (window.AV_SCROLL || 'smooth') });
         }, 80);
       } else { close(); /* route link (e.g. /deviations) navigates normally */ }
     });

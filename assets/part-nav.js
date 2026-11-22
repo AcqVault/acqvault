@@ -312,6 +312,7 @@
     toc.setAttribute('data-collapsed', collapsed ? '1' : '0');
     btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
     btn.textContent = collapsed ? 'Show' : 'Hide';
+    btn.setAttribute('aria-label', (collapsed ? 'Show' : 'Hide') + ' contents');
   }
   function sync() {
     toc.setAttribute('data-collapsible', mq.matches ? '1' : '0');
