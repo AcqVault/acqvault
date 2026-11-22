@@ -36,7 +36,7 @@
 <link rel="preload" href="/assets/fonts/source-serif4-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://api.usaspending.gov" crossorigin>
 <link rel="stylesheet" href="/assets/app.css?v=10c1dbf4b0b4">
-<link rel="stylesheet" href="/assets/glass.css?v=f5f62f92190d">
+<link rel="stylesheet" href="/assets/glass.css?v=5adba219ade6">
 </head>
 <body data-xlsx="/assets/xlsxgen.js?v=720c18864031">
 
@@ -100,8 +100,8 @@
     <!-- ░░ LEFT COLUMN — content + search ░░ -->
     <div class="hero-left hero-content">
       <div class="hero-intro">
-        <h1 class="hero-headline">Search the Revolutionary FAR&nbsp;Overhaul and DoD acquisition text</h1>
-        <p class="hero-sub">Full-text search of the RFO, R-DFARS and six other official DoD sources. Free, no account, every copy dated.</p>
+        <h1 class="hero-headline">Every acquisition rule. <span class="hl-line">One&nbsp;search.</span></h1>
+        <p class="hero-sub">Full text of the Revolutionary FAR Overhaul, R-DFARS and six other official DoD sources. Free, no account, every copy dated.</p>
       </div>
 
       <!-- mode tabs (Search / Browse / Full Text) sit above the field they switch -->
@@ -157,32 +157,62 @@
       </div>
     </div>
 
-    <!-- ░░ RIGHT COLUMN — navy vault panel + floating glassy data cards ░░ -->
-    <div class="hero-right">
-      <!-- One glass instrument: live DAF contract obligations (USAspending) over the recent awards.
-           A failed fetch hides its own half; if both fail the pane steps aside (glass.css). -->
-      <aside class="hero-instrument" aria-label="Department of the Air Force contract spending, live from USAspending.gov">
-        <section class="hi-sec hi-oblig" aria-labelledby="hi-oblig-h">
-          <h2 class="hi-title" id="hi-oblig-h"><span id="st-fy-label">FY</span> Air Force contract obligations</h2>
-          <p class="hi-figure" id="st-obligations-num" aria-live="polite">—</p>
-          <p class="hi-sub"><span id="st-asof"></span><span id="st-fy-pace-mini"></span></p>
-          <div class="hi-chart" id="st-spark" role="img" aria-label="Monthly obligations by fiscal month"></div>
-          <p class="hi-foot"><span id="st-fy-days"></span><span id="st-fy-pct"></span></p>
-        </section>
-        <section class="hi-sec hi-awards" aria-labelledby="hi-awards-h">
-          <h2 class="hi-title" id="hi-awards-h">Recent awards</h2>
-          <ol class="hi-list" id="st-awards-body"><li class="hi-loading">Loading awards…</li></ol>
-          <p class="hi-source" id="st-awards-footer">USAspending.gov · recent actions</p>
-        </section>
-      </aside>
-    </div>
 
   </div>
 </section>
 
-<!-- THE COMBINATION — daily word strip (board loads via widgets.js; degrades to CTA-only) -->
-<section class="daily-strip" id="daily-strip" aria-label="The Combination — daily word">
-  <div class="daily-strip-inner">
+<!-- HIGHLIGHTS — live previews of each tool (Nov 2026 Apple preview) -->
+<section class="bento" id="highlights" aria-label="What AcqVault does">
+  <div class="bento-grid">
+
+    <div class="bento-tile tile-spend">
+      <div class="tile-head"><h2 class="tile-title">Live Air Force spending</h2><p class="tile-sub">Live from USAspending.gov.</p></div>
+      <aside class="hero-instrument" aria-label="Department of the Air Force contract spending, live from USAspending.gov">
+          <section class="hi-sec hi-oblig" aria-labelledby="hi-oblig-h">
+            <h2 class="hi-title" id="hi-oblig-h"><span id="st-fy-label">FY</span> Air Force contract obligations</h2>
+            <p class="hi-figure" id="st-obligations-num" aria-live="polite">—</p>
+            <p class="hi-sub"><span id="st-asof"></span><span id="st-fy-pace-mini"></span></p>
+            <div class="hi-chart" id="st-spark" role="img" aria-label="Monthly obligations by fiscal month"></div>
+            <p class="hi-foot"><span id="st-fy-days"></span><span id="st-fy-pct"></span></p>
+          </section>
+          <section class="hi-sec hi-awards" aria-labelledby="hi-awards-h">
+            <h2 class="hi-title" id="hi-awards-h">Recent awards</h2>
+            <ol class="hi-list" id="st-awards-body"><li class="hi-loading">Loading awards…</li></ol>
+            <p class="hi-source" id="st-awards-footer">USAspending.gov · recent actions</p>
+          </section>
+        </aside>
+      <a class="tile-link" href="#spending-dashboard">Open the spending dashboard</a>
+    </div>
+
+    <a class="bento-tile tile-lib" href="/rfo/part-15#FAR_15_103_1">
+      <div class="tile-head"><h2 class="tile-title">Source text, never a paraphrase.</h2><p class="tile-sub">Every section, word for word, linked to its part.</p></div>
+      <figure class="tile-quote">
+        <blockquote>The anticipated benefits of a higher priced proposal must merit the additional cost.</blockquote>
+        <figcaption>RFO 15.103-1 &middot; Tradeoff approach</figcaption>
+      </figure>
+      <span class="tile-link">Read Part 15</span>
+    </a>
+
+    <a class="bento-tile tile-study" href="/study">
+      <div class="tile-head"><h2 class="tile-title">Study for the board.</h2><p class="tile-sub">400+ questions with spaced repetition.</p></div>
+      <div class="tile-quiz" aria-hidden="true">
+        <p class="tq-q">Who is the only person who can legally obligate the Government on a contract?</p>
+        <ul class="tq-opts"><li>The program manager, once funds are certified.</li><li>The contracting officer (CO), through a warrant.</li><li>The squadron or unit commander, within command authority.</li></ul>
+      </div>
+      <span class="tile-link">Start studying</span>
+    </a>
+
+    <a class="bento-tile tile-ssp" href="/source-selection">
+      <div class="tile-head"><h2 class="tile-title">Sit in the SSA&rsquo;s chair.</h2><p class="tile-sub">A $250M best-value tradeoff, nine decisions, every call cited.</p></div>
+      <div class="tile-sheet" aria-hidden="true">
+        <span class="ts-lab">Training scenario &middot; fictional record</span>
+        <span class="ts-phase">Phase 1 of 9</span>
+        <span class="ts-bar"><i></i></span>
+      </div>
+      <span class="tile-link">Open the simulator</span>
+    </a>
+
+    <div class="bento-tile tile-daily" id="daily-strip">
     <a class="daily-strip-main" href="/study?play=daily">
       <span class="daily-tiles" aria-hidden="true"><i>V</i><i class="dt-hit">A</i><i class="dt-near">U</i><i>L</i><i class="dt-hit">T</i></span>
       <span class="daily-copy"><b>The Combination</b>
@@ -194,6 +224,17 @@
       <ol class="daily-board-list" id="daily-board-list"></ol>
       <span class="daily-board-count" id="daily-board-count"></span>
     </div>
+    </div>
+
+    <a class="bento-tile tile-market" href="#market-research">
+      <div class="tile-head"><h2 class="tile-title">Market research, in one place.</h2><p class="tile-sub">Search SAM.gov notices and awards, pin results to a board, and see the contract vehicles that already cover your market.</p></div>
+      <div class="tile-mq" aria-hidden="true">
+        <span class="mq-field"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>Search a requirement</span>
+        <span class="mq-pills"><i>Sources sought</i><i>Solicitation</i><i>Combined synopsis</i><i>Award</i></span>
+      </div>
+      <span class="tile-link">Search the market</span>
+    </a>
+
   </div>
 </section>
 
@@ -582,6 +623,7 @@
 </div>
 
 
+<script defer src="/assets/motion.js?v=a507ad346851"></script>
 <script defer src="/assets/analytics.js?v=862faa01eea3"></script>
 <script defer src="/assets/app.js?v=2c0031e34e59"></script>
 <script defer src="/assets/saved.js?v=93219c85e967"></script>

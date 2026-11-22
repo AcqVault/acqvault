@@ -31,6 +31,7 @@ const SEEN_V = assetV('seen.js', 1);
 // The analytics beacon rides EVERY server-rendered page — the part pages, the hubs,
 // /study and /48cons — not just the SPA home.
 const ANALYTICS_V = assetV('analytics.js', 2);
+const MOTION_V = assetV('motion.js', 1);
 // study.js is loaded by TWO pages (/study and the unlisted /48cons); one token so a
 // change can never reach one page and not the other.
 const STUDY_V = assetV('study.js', 102);
@@ -1343,6 +1344,7 @@ ${hero}` : ''}
 <footer>${siteFooter(source)}</footer>
 </div>`}
 ${partNav ? `<script src="/assets/part-nav.js?v=${PART_NAV_V}" defer></script>` : ''}
+<script src="/assets/motion.js?v=${MOTION_V}" defer></script>
 <script src="/assets/analytics.js?v=${ANALYTICS_V}" defer></script>
 </body>
 </html>`;
