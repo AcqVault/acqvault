@@ -281,12 +281,11 @@
     toolkit.id = 'toolkit';
     toolkit.innerHTML = `
       <div class="sec-inner">
-        <p class="eyebrow eyebrow-dark fade-up">Daily toolkit</p>
-        <h2 class="sec-head fade-up">The lookups you do<br>a dozen times a day.</h2>
-        <p class="sec-sub sec-sub-dark fade-up">Dollar thresholds and the acronym you half-remember \u2014 without leaving the page.</p>
+        <h2 class="sec-head">Thresholds and acronyms</h2>
+        <p class="sec-sub sec-sub-dark">Dollar thresholds and acronyms, without leaving the page.</p>
         <div class="tk-grid">
           <div class="tk-col">
-            <div class="tk-card fade-up" id="thr-card">
+            <div class="tk-card" id="thr-card">
               <div class="tk-card-head">
                 <div class="tk-card-icon">\u25B0</div>
                 <div class="tk-card-titles">
@@ -304,7 +303,7 @@
                 <div class="thr-calc-field">
                   <span class="thr-calc-cur">$</span>
                   <input type="text" id="thr-amount" autocomplete="off" spellcheck="false" placeholder="e.g. 250,000  —  or “commercial”, “bonds”, “TINA”" aria-label="Dollar amount or threshold term" />
-                  <button type="button" class="thr-calc-clear" id="thr-amount-clear" aria-label="Clear amount" hidden>✕</button>
+                  <button type="button" class="thr-calc-clear" id="thr-amount-clear" aria-label="Clear amount" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
                 </div>
                 <div class="thr-calc-out" id="thr-calc-out" role="status" aria-live="polite"></div>
               </div>
@@ -314,7 +313,7 @@
             </div>
           </div>
           <div class="tk-col">
-            <div class="tk-card fade-up d1" id="cra-card">
+            <div class="tk-card" id="cra-card">
               <div class="tk-card-head">
                 <div class="tk-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7l-4-4Z"/><path d="M14 3v4h4"/><path d="m9 14.5 2 2 4-4.5"/></svg></div>
                 <div class="tk-card-titles">
@@ -335,7 +334,7 @@
               </div>
               <div class="thr-foot">¹ The SCO also serves as CRA for IDIQs ≥$1B that don't establish pricing in the basic contract. ² Special interest may be designated by the SAE for any action regardless of value; designees must be at least one level above the CO. From the AcqVault <a class="cra-dl" href="/pdfs/casper-mfr-template.pdf" download="AcqVault-CASPER-MFR-Template.pdf">CASPER MFR template ↓</a></div>
             </div>
-            <div class="tk-card fade-up d1" id="acro-card">
+            <div class="tk-card" id="acro-card">
               <div class="tk-card-head">
                 <div class="tk-card-icon">A\u02B7</div>
                 <div class="tk-card-titles">
@@ -362,11 +361,10 @@
       <div class="sec-inner">
         <div class="dash-head-row">
           <div>
-            <p class="eyebrow eyebrow-light fade-up">Contract spend research \u00B7 FPDS</p>
-            <h2 class="sec-head fade-up">Pull an office's awards<br>to a spreadsheet.</h2>
+            <h2 class="sec-head">Contract spend (FPDS)</h2>
           </div>
         </div>
-        <div class="osr-search fade-up">
+        <div class="osr-search">
           <div class="osr-fields">
             <div class="osr-field osr-field-office">
               <label class="osr-label" for="osr-office">Contracting office</label>
@@ -407,8 +405,8 @@
           <div id="osr-cols-host"></div>
         </div>
         <p class="osr-sr" id="osr-status" role="status" aria-live="polite"></p>
-        <div id="osr-results" class="osr-results fade-up" hidden></div>
-        <div class="dash-foot"><span class="dash-live-dot"></span><span>Source: SAM.gov Contract Awards API (FPDS) \u00B7 the authoritative federal contract-award record since FPDS.gov retired \u00B7 <a href="https://sam.gov/fpds" target="_blank" rel="noopener">verify at SAM.gov</a></span></div>
+        <div id="osr-results" class="osr-results" hidden></div>
+        <p class="dash-foot">Source: SAM.gov Contract Awards (FPDS), the federal contract-award record since FPDS.gov retired<span id="osr-src-when"></span> \u00B7 <a href="https://sam.gov/fpds" target="_blank" rel="noopener">verify at SAM.gov</a></p>
       </div>`;
 
     // Page flow: Market Research, Spending, Library, Study, Toolkit, Quick Links, Coverage.
@@ -416,12 +414,6 @@
     const study = $('#study');
     (marketResearch || study).insertAdjacentElement('afterend', dash);
     (study || dash).insertAdjacentElement('afterend', toolkit);
-
-    // reveal-on-scroll for the freshly injected .fade-up nodes
-    const io = new IntersectionObserver((ents) => {
-      ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.01, rootMargin: '0px 0px 20% 0px' });
-    [$('#market-research'), toolkit, dash].filter(Boolean).forEach((sec) => sec.querySelectorAll('.fade-up').forEach((el) => io.observe(el)));
 
     // Nav links for the two injected bands, anchored on the same two links the DOM
     // moves used, so nav order can never drift from scroll order.
@@ -1244,10 +1236,12 @@
     rows.forEach((r) => { const k = keyFn(r) || '—'; m[k] = (m[k] || 0) + r.obligated; });
     return Object.keys(m).map((k) => ({ label: k, value: m[k] })).sort((a, b) => b.value - a.value);
   }
-  function osrBarsHtml(items, max) {
+  // `total` (optional) adds each bar's share of it beside the dollars.
+  function osrBarsHtml(items, max, total) {
     return items.map((it) => '<div class="dash-bar osr-bar">'
-      + '<div class="dash-bar-top"><div class="dash-bar-name">' + esc(it.label) + '</div><div class="dash-bar-val">' + osrNeg(it.value, fmtUSD) + '</div></div>'
-      + '<div class="dash-bar-track" aria-hidden="true"><div class="dash-bar-fill" data-pct="' + Math.max(3, (it.value / (max || 1)) * 100).toFixed(1) + '"></div></div></div>').join('');
+      + '<div class="dash-bar-top"><div class="dash-bar-name">' + esc(it.label) + '</div><div class="dash-bar-val">' + osrNeg(it.value, fmtUSD)
+        + (total > 0 && it.value > 0 ? ' <span class="osr-bar-share">· ' + osrPct(it.value, total) + '</span>' : '') + '</div></div>'
+      + '<div class="dash-bar-track" aria-hidden="true"><div class="dash-bar-fill" data-pct="' + (it.value > 0 ? Math.max(1, (it.value / (max || 1)) * 100) : 0).toFixed(1) + '"></div></div></div>').join('');
   }
   function osrPaint(host) {
     if (!host) return;
@@ -1274,10 +1268,12 @@
     const byCat = osrSumBy(rows, (r) => r.category);
     const byVen = osrSumBy(rows, (r) => osrVendorClean(r.vendor)).slice(0, 6);
     const mx = (a) => Math.max.apply(null, a.map((x) => x.value).concat([1]));
+    const tot = rows.reduce((s, r) => s + Math.max(0, r.obligated), 0);
+    // One bar is no comparison: a single-FY pull drops that panel and the other two widen.
     return osrKpiHtml(rows) + '<div class="osr-dash">'
-      + '<div class="dash-panel"><div class="dash-panel-title">' + (byOffice && byOffice.length ? 'Obligations by contracting office' : 'Obligations by fiscal year') + '</div><div class="osr-chart" id="osr-c-fy">' + osrBarsHtml(byFy, mx(byFy)) + '</div></div>'
-      + '<div class="dash-panel"><div class="dash-panel-title">Work type · Service / Commodity / R&amp;D</div><div class="osr-chart" id="osr-c-cat">' + osrBarsHtml(byCat, mx(byCat)) + '</div></div>'
-      + '<div class="dash-panel"><div class="dash-panel-title">Top vendors</div><div class="osr-chart" id="osr-c-ven">' + osrBarsHtml(byVen, mx(byVen)) + '</div></div>'
+      + (byFy.length > 1 ? '<div class="dash-panel"><div class="dash-panel-title">' + (byOffice && byOffice.length ? 'Obligations by contracting office' : 'Obligations by fiscal year') + '</div><div class="osr-chart" id="osr-c-fy">' + osrBarsHtml(byFy, mx(byFy), tot) + '</div></div>' : '')
+      + '<div class="dash-panel"><div class="dash-panel-title">Work type</div><div class="osr-chart" id="osr-c-cat">' + osrBarsHtml(byCat, mx(byCat), tot) + '</div></div>'
+      + '<div class="dash-panel"><div class="dash-panel-title">Top vendors</div><div class="osr-chart" id="osr-c-ven">' + osrBarsHtml(byVen, mx(byVen), tot) + '</div></div>'
       + '</div><div id="osr-fundpanel"></div>';
   }
   // ── headline tiles: shares are of DOLLARS, the way spend reviews read them ──
@@ -1301,28 +1297,33 @@
     const money = (v) => (v == null ? '\u2014' : osrNeg(v, fmtUSD));
     const tile = (label, num, foot) => '<div class="dash-stat"><div class="dash-stat-label">' + label + '</div><div class="dash-stat-num">' + num + '</div><div class="dash-stat-foot">' + foot + '</div></div>';
     const period = rows.reduce((a, r) => a + (Number(r.obligated) || 0), 0);
-    const td = (v) => '<td class="osr-num">' + money(v) + '</td>';
-    const row = (name, b, activeCols) => '<tr><th scope="row">' + name + '</th><td class="osr-num">' + b.n.toLocaleString() + '</td>' + td(b.period) + td(b.toDate) + td(b.current) + td(b.face)
-      + (activeCols ? td(b.remaining) + td(b.unfunded) : '<td class="osr-num">\u2014</td><td class="osr-num">\u2014</td>') + '</tr>';
-    return '<div class="dash-grid osr-kpis">'
+    // On screen only: the footnoted header; the downloads keep their own labels.
+    const H = ['Contracts', 'Obligated, period', 'Obligated to date\u00b9', 'Current value', 'Face value', 'Remaining options', 'Unfunded balance'];
+    const td = (i, v) => '<td class="osr-num" data-label="' + H[i] + '">' + v + '</td>';
+    const row = (name, b, activeCols) => '<tr><th scope="row">' + name + '</th>' + td(0, b.n.toLocaleString()) + td(1, money(b.period)) + td(2, money(b.toDate)) + td(3, money(b.current)) + td(4, money(b.face))
+      + td(5, activeCols ? money(b.remaining) : '\u2014') + td(6, activeCols ? money(b.unfunded) : '\u2014') + '</tr>';
+    const defs = osrStatusDefs(rows, true);
+    return '<div class="osr-kpis">'
       + tile('Contracts &amp; orders', p.all.n.toLocaleString(), rows.length.toLocaleString() + ' award actions \u00b7 ' + k.vendors.toLocaleString() + ' vendors')
       + tile('Obligated', money(period), 'FPDS actions in the selected period')
       + tile('Current value', money(p.all.current), 'whole contracts, base + exercised options')
       + tile('Face value', money(p.all.face), 'potential: base + all options' + (p.all.reported < p.all.n ? ' \u00b7 reported for ' + p.all.reported + ' of ' + p.all.n : '') + (p.vehicles.n ? ' \u00b7 vehicles not included' : ''))
       + (osrAsOf
-        ? tile('Active today', p.active.n.toLocaleString() + ' <span class="osr-of">current portfolio</span>', (p.active.outside ? p.active.outside + ' with no action in the period \u00b7 ' : '') + money(p.active.unfunded) + ' unfunded \u00b7 ' + p.active.soon + ' ending within 6 months')
-        : tile('Active', p.active.n.toLocaleString() + ' <span class="osr-of">of ' + p.all.n.toLocaleString() + '</span>', money(p.active.unfunded) + ' unfunded \u00b7 ' + p.active.soon + ' ending within 6 months'))
+        ? tile('Active today', p.active.n.toLocaleString(), 'current portfolio \u00b7 ' + (p.active.outside ? p.active.outside + ' with no action in the period \u00b7 ' : '') + money(p.active.unfunded) + ' unfunded \u00b7 ' + p.active.soon + ' ending within 6 months')
+        : tile('Active', p.active.n.toLocaleString(), 'of ' + p.all.n.toLocaleString() + ' \u00b7 ' + money(p.active.unfunded) + ' unfunded \u00b7 ' + p.active.soon + ' ending within 6 months'))
       + tile('Ended', p.ended.n.toLocaleString(), 'period of performance passed' + (p.ended.lapsed ? ' \u00b7 ' + p.ended.lapsed + ' with options unexercised' : '') + (p.unknown.n ? ' \u00b7 ' + p.unknown.n + ' with no end date' : ''))
       + tile('Small business', osrPct(k.smallShare == null ? 0 : k.smallShare, k.smallShare == null ? 0 : 1), 'of obligated dollars (positive only)')
       + tile('Competed', osrPct(k.competedShare == null ? 0 : k.competedShare, k.competedShare == null ? 0 : 1), 'of dollars with a competition label (positive only)')
       + '</div>'
       + '<div class="dash-panel osr-portfolio"><div class="dash-panel-title">Portfolio by status</div>'
-      + '<div class="osr-tablewrap osr-pf-wrap"><table class="osr-table osr-pf"><thead><tr><th scope="col">Status</th><th scope="col" class="osr-num">Contracts</th><th scope="col" class="osr-num">Obligated, period</th><th scope="col" class="osr-num">Obligated to date (not outlays)</th><th scope="col" class="osr-num">Current value</th><th scope="col" class="osr-num">Face value</th><th scope="col" class="osr-num">Remaining options</th><th scope="col" class="osr-num">Unfunded balance</th></tr></thead><tbody>'
+      + '<div class="osr-tablewrap osr-pf-wrap"><table class="osr-table osr-pf"><thead><tr><th scope="col">Status</th>' + H.map((h) => '<th scope="col" class="osr-num">' + h + '</th>').join('') + '</tr></thead><tbody>'
       + row(osrAsOf ? 'Active today <span class="osr-pf-sub">current portfolio, any year signed</span>' : 'Active', p.active, true) + row('Ended <span class="osr-pf-sub">selected period</span>', p.ended)
       + (p.unknown.n ? row('No end date reported', p.unknown) : '') + row('<b>All contracts &amp; orders</b> <span class="osr-pf-sub">selected period</span>', p.all, true)
       + '</tbody></table></div>'
-      + '<div class="dash-stat-foot osr-pf-note">' + esc(osrStatusNote(rows))
-        + (p.vehicles.n ? ' ' + p.vehicles.n + (p.vehicles.n === 1 ? ' vehicle (IDV)' : ' vehicles (IDVs)') + ' awarded, ' + p.vehicles.open + ' open for orders \u2014 vehicle ceilings are shared across awardees and not added to these totals.' : '')
+      + '<div class="osr-pf-note"><p class="osr-pf-fn">\u00b9 Not outlays.</p>'
+        // Phones get the definitions folded; wider screens open them (summary hidden in CSS).
+        + '<details class="osr-defs"' + (window.matchMedia && window.matchMedia('(max-width: 620px)').matches ? '' : ' open') + '><summary>Definitions</summary><dl>'
+        + defs.map((d) => '<dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd>').join('') + '</dl></details>'
       + '</div></div>'
       + (osrMulti ? osrOfficeTableHtml(rows) : '');
   }
@@ -1335,7 +1336,7 @@
       + '<div class="osr-tablewrap osr-pf-wrap"><table class="osr-table osr-pf osr-pf-office"><thead><tr><th scope="col">Office</th>'
       + cols.map((c) => '<th scope="col" class="osr-num">' + c[1] + '</th>').join('') + '</tr></thead><tbody>'
       + R.map((r) => '<tr' + (r._total ? ' class="osr-pf-total"' : '') + '><th scope="row">' + (r._total ? '<b>All selected offices</b>' : esc(r.office) + (r.officeName ? ' <span class="osr-pf-sub">' + esc(r.officeName) + '</span>' : '')) + '</th>'
-        + cols.map((c) => '<td class="osr-num">' + cellOf(r, c[0]) + '</td>').join('') + '</tr>').join('')
+        + cols.map((c) => '<td class="osr-num" data-label="' + c[1] + '">' + cellOf(r, c[0]) + '</td>').join('') + '</tr>').join('')
       + '</tbody></table></div></div>';
   }
   // ── funding panel: fills in once the USAspending lookups finish ──────────
@@ -1491,22 +1492,28 @@
       + (g.from ? osrDay(g.from) : 'the early-end check, which did not finish')).join('; ') + ' \u2014 a mod that ended ' + (osrActiveGap.reduce((a, g) => a + g.n, 0) === 1 ? 'it' : 'them')
       + ' early before then was not checked, so Active may include contracts that have already ended.';
   }
-  function osrStatusNote(rows) {
+  // [term, text] pairs: a definitions list on the page, one paragraph in the downloads.
+  // `page` drops the early-end gap caveat, which the page already shows as a warning banner.
+  function osrStatusDefs(rows, page) {
     const last = rows.reduce((a, r) => (String(r.dateSigned || '') > a ? String(r.dateSigned) : a), '');
-    const p = osrPortfolio(rows), miss = p.all.n - p.all.reported;
-    return (osrAsOf
-      ? 'Active today = every contract SAM.gov (FPDS) shows running on or after ' + osrDay(osrAsOf) + ', whatever year it was signed'
-        + (p.active.outside ? ' (' + p.active.outside + ' had no action in the selected period)' : '') + '; a later mod that moved a contract\u2019s end date into the past (a termination, for example) ends it. Status and whole-contract values come from each contract\u2019s latest SAM.gov action.'
+    const p = osrPortfolio(rows), miss = p.all.n - p.all.reported, out = [];
+    if (osrAsOf) out.push(['Active today', 'Every contract SAM.gov (FPDS) shows running on or after ' + osrDay(osrAsOf) + ', whatever year it was signed'
+        + (p.active.outside ? ' (' + p.active.outside + ' had no action in the selected period)' : '') + '. A later mod that moved a contract\u2019s end date into the past (a termination, for example) ends it.'
         + (osrActiveMiss.length ? ' The current-portfolio pull did not come back for ' + osrList(osrActiveMiss) + '; Active there covers only contracts with actions in the selected period.' : '')
         + (osrActiveTrunc.length ? ' The current-portfolio pull for ' + osrList(osrActiveTrunc) + ' was larger than one pull can carry, so its Active counts and dollars are incomplete.' : '')
-        + (osrActiveGap.length ? ' ' + osrGapLine() : '')
-        + ' Ended, All and vehicles cover the selected period.'
-      : 'Status and whole-contract values as of each contract\u2019s latest action in this pull' + (last ? ' (latest action ' + last + ')' : '') + '; later modifications are not included.')
-      + ' \u201cEnded\u201d means the period of performance has passed \u2014 not a closeout status.'
+        + (osrActiveGap.length && !page ? ' ' + osrGapLine() : '')]);
+    else out.push(['Status', 'As of each contract\u2019s latest action in this pull' + (last ? ' (latest action ' + last + ')' : '') + '; later modifications are not included.']);
+    out.push(['Ended', 'The period of performance has passed \u2014 not a closeout status.' + (osrAsOf ? ' Ended, All and vehicles cover the selected period.' : '')]);
+    const vals = (osrAsOf ? 'Status and whole-contract values come from each contract\u2019s latest SAM.gov action.' : '')
       + (miss > 0 ? ' Whole-contract values were reported for ' + p.all.reported + ' of ' + p.all.n + ' contracts; totals cover those only.' : '')
-      + (p.vehicles.period ? ' Obligations recorded on vehicle records (' + fmtExact(p.vehicles.period) + ') are in the Obligated total but not in the status rows.' : '')
       + (p.active.fpdsGaps ? ' ' + p.active.fpdsGaps + ' active contract' + (p.active.fpdsGaps === 1 ? '' : 's') + ' had FPDS totals that don\u2019t reconcile (a mod didn\u2019t update them); counted as $0 in remaining options and unfunded balance.' : '');
+    if (vals) out.push(['Values', vals.trim()]);
+    const veh = (p.vehicles.n ? p.vehicles.n + (p.vehicles.n === 1 ? ' vehicle (IDV)' : ' vehicles (IDVs)') + ' awarded, ' + p.vehicles.open + ' open for orders; ceilings are shared across awardees and not added to these totals.' : '')
+      + (p.vehicles.period ? ' Obligations recorded on vehicle records (' + fmtExact(p.vehicles.period) + ') are in the Obligated total but not in the status rows.' : '');
+    if (veh) out.push(['Vehicles', veh.trim()]);
+    return out;
   }
+  function osrStatusNote(rows) { return osrStatusDefs(rows).map((d) => d[0] + ': ' + d[1]).join(' '); }
   function osrPortfolioTables(rows) {
     const p = osrPortfolio(rows), d = (v) => (v == null ? '\u2014' : v);
     const base = (b) => [
@@ -1779,8 +1786,8 @@
     const period = d.fyFrom ? (d.fyFrom === d.fyTo ? 'FY' + d.fyFrom : 'FY' + d.fyFrom + '\u2013FY' + d.fyTo) : '';
     return '<div class="osr-fund-box">'
       + '<div class="osr-fund-h">Appropriation &middot; color of money'
-        + (period ? '<b class="osr-fund-per">account data covers ' + esc(period) + '</b>' : '')
-        + '<span>USAspending File C</span></div>'
+        + (period ? ' \u00b7 <b class="osr-fund-per">account data covers ' + esc(period) + '</b>' : '')
+        + ' \u00b7 <span>USAspending File C</span></div>'
       + d.accounts.map((a) => '<div class="osr-fund-row">'
           + '<span class="osr-tag osr-tag-' + esc(a.type.toLowerCase().replace(/[^a-z]/g, '')) + '">' + esc(a.type) + '</span>'
           + '<span class="osr-fund-title">' + esc(a.title) + (a.code ? ' <em>' + esc(a.code) + '</em>' : '') + '</span>'
@@ -1924,16 +1931,27 @@
   let osrActive = [], osrAsOf = '', osrActiveMiss = [], osrActiveTrunc = [], osrActiveGap = [];
   // Preview table + its note, rebuilt on its own whenever the column picker changes
   // so re-picking columns never re-fetches (or re-pages) anything.
+  // FPDS records these in ALL CAPS; the screen reads them in sentence case, the
+  // downloads keep them verbatim. Vendor names and codes are never touched.
+  const OSR_SENTENCE = { awardOrIdv: 1, awardType: 1, description: 1, pscName: 1, naicsName: 1, pricingType: 1, setAside: 1, extentCompeted: 1, contractStatus: 1 };
+  // shortcut: a short acronym list (IT, IDV, R&D...); a description that means the word "it" gets "IT".
+  function osrSentence(v) {
+    const s = String(v == null ? '' : v);
+    if (/[a-z]/.test(s)) return s;   // already mixed case: leave it
+    const t = s.toLowerCase().replace(/\b(?:[a-z]*\d[a-z\d]*|it|idv|bpa|gwac|fss|r&d|dod|usaf|us|hvac|gsa|afsoc|socom|cots|ii|iii|iv)\b/g, (w) => w.toUpperCase());
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
   function osrTableHtml(preview, rows) {
     const cols = osrPickedCols();
     if (!cols.length) return '<div class="osr-empty">No fields selected \u2014 pick at least one in <b>Choose fields</b>.</div>';
     return '<div class="osr-tablewrap"><table class="osr-table"><thead><tr>'
-      + cols.map((c) => '<th' + (OSR_NUM[c[0]] ? ' class="osr-num"' : '') + '>' + esc(c[1]) + '</th>').join('')
+      + cols.map((c) => '<th' + (OSR_NUM[c[0]] ? ' class="osr-num"' : c[0] === 'piid' ? ' class="osr-pin"' : '') + '>' + esc(c[1]) + '</th>').join('')
       + '</tr></thead><tbody>'
       + preview.map((r) => '<tr class="osr-clk" data-piid="' + esc(String(r.piid || '')) + '" tabindex="0" aria-expanded="false" title="Show appropriation (color of money)">'
           + cols.map((c) => OSR_NUM[c[0]]
               ? '<td class="osr-num">' + osrNeg(r[c[0]]) + '</td>'
-              : '<td' + (c[0] === 'description' ? ' class="osr-desc"' : '') + '>' + (r[c[0]] == null && OSR_FUND_COLS.indexOf(c[0]) >= 0 ? '<span class="osr-fund-wait">\u2026</span>' : esc(String(r[c[0]] == null ? '' : r[c[0]]))) + '</td>').join('')
+              : '<td' + (c[0] === 'description' ? ' class="osr-desc"' : c[0] === 'piid' ? ' class="osr-pin"' : '') + '>' + (r[c[0]] == null && OSR_FUND_COLS.indexOf(c[0]) >= 0 ? '<span class="osr-fund-wait">\u2026</span>'
+                : esc(OSR_SENTENCE[c[0]] ? osrSentence(r[c[0]]) : String(r[c[0]] == null ? '' : r[c[0]]))) + '</td>').join('')
         + '</tr>').join('')
       + '</tbody></table></div>'
       + '<div class="osr-tnote">Top <b>' + preview.length + '</b> of ' + Number(rows.length).toLocaleString()
@@ -2169,10 +2187,12 @@
           + '</div>'
           + '<div class="osr-export">'
             + '<button type="button" class="osr-dl" id="osr-xlsx">Download Excel</button>'
-            + '<button type="button" class="osr-copy" id="osr-dl">CSV</button>'
+            + '<span class="osr-export-more">'
+            + '<button type="button" class="osr-copy" id="osr-dl">CSV</button><span aria-hidden="true">\u00b7</span>'
+            + '<button type="button" class="osr-copy" id="osr-sum" title="Dashboard tables and POM views (obligations by fiscal year) in one CSV">Summary CSV</button><span aria-hidden="true">\u00b7</span>'
+            + '<button type="button" class="osr-copy" id="osr-json" title="Machine-readable: rows, per-contract rollup, column definitions and caveats">JSON</button><span aria-hidden="true">\u00b7</span>'
             + '<button type="button" class="osr-copy" id="osr-copy">Copy</button>'
-            + '<button type="button" class="osr-copy" id="osr-sum" title="Dashboard tables and POM views (obligations by fiscal year) in one CSV">Summary CSV</button>'
-            + '<button type="button" class="osr-copy" id="osr-json" title="Machine-readable: rows, per-contract rollup, column definitions and caveats">JSON</button>'
+            + '</span>'
           + '</div>'
         + '</div>'
         + (failed.length ? '<div class="osr-warn">' + failLine + ' They are not zeros.</div>' : '')
@@ -2193,6 +2213,9 @@
         + (failed.length ? '. ' + failed.length + ' lookup' + (failed.length > 1 ? 's' : '') + ' could not be retrieved' : '')
         + (truncSlots.length ? '. Totals are a floor \u2014 more awards exist than one pull can carry' : '') + '.');
       osrPaint($('#osr-c-fy')); osrPaint($('#osr-c-cat')); osrPaint($('#osr-c-ven'));
+      // The CDN can serve a pull up to a day old, so the honest freshness stamp is the newest action in it.
+      const newest = rows.reduce((a, r) => (String(r.dateSigned || '') > a ? String(r.dateSigned) : a), '');
+      const when = $('#osr-src-when'); if (when) when.textContent = /^\d{4}-\d{2}-\d{2}/.test(newest) ? ' \u00b7 newest action in this pull ' + osrDay(newest) : '';
       // Built from what came back, and from the periods themselves rather than the
       // display label: stripping punctuation out of "FY2021, FY2023" and "FY2021-FY2023"
       // produced the same filename for two different datasets.

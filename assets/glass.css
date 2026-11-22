@@ -1848,8 +1848,8 @@ html :is(main,#main,.st-card,.rz-main)[tabindex="-1"]:focus{outline:none;}
 
   /* ── Home sections: pills and chips that are buttons get a 44pt hit box
      (invisible ::after) without growing the visual scale. ── */
-  html :is(.market-chip-btn,.market-pill,.market-action,.market-board-btn,.market-example,.osr-chip,.osr-combo-btn,.thr-scope button,button.source-status-chip,.cra-dl,.hero-source-strip b){position:relative;}
-  html :is(.market-chip-btn,.market-pill,.market-action,.market-board-btn,.market-example,.osr-chip,.osr-combo-btn,.thr-scope button,button.source-status-chip,.cra-dl)::after{
+  html :is(.market-chip-btn,.market-pill,.market-action,.market-board-btn,.market-example,.osr-chip,.thr-scope button,button.source-status-chip,.cra-dl,.hero-source-strip b){position:relative;}
+  html :is(.market-chip-btn,.market-pill,.market-action,.market-board-btn,.market-example,.osr-chip,.thr-scope button,button.source-status-chip,.cra-dl)::after{
     content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);}
   html :is(.market-btn,.lib-open-btn,.study-open-btn,.thr-calc-btn,.osr-build-btn){min-height:48px;}
   html .thr-scope button{min-height:36px;}
@@ -1962,3 +1962,352 @@ html .rc-badge-class{color:#1c3a70;}
 
 /* One focus-ring weight sitewide (server pages already used 3px; the home page used 2px). */
 html body :is(a,button,summary,[role=button],input,select,textarea,[tabindex]):focus-visible{outline-width:3px;}
+
+/* ═══════════════════════════════════════════════════════════════
+   PAPER (Nov 2026 design sweep). The glass-over-photo look read as a
+   template and put regulation text on a see-through surface whose
+   contrast moved as you scrolled. Solid paper is now the default: the
+   old reduced-transparency branch, promoted. Everything above still
+   works; these tokens and resets win because they come last.
+   ═══════════════════════════════════════════════════════════════ */
+html:root{
+  --sheet:#fff;--sheet-read:#fff;--card:#fff;--card-hi:#fff;--card-dense:#fff;--ctl:#fff;--ctl-hi:#fff;
+  --nav-glass:#fff;--nav-pill:#fff;--modal:#fff;--sheet-blur:none;
+  --smoke:#12294a;                       /* the navy bands: one flat ink, no gradient */
+  --rim:#e2ddd2;                         /* the one hairline around panels and cards */
+  --band-r:12px;--card-r:8px;--tile-r:6px;
+  --shadow-1:0 1px 2px rgba(28,22,14,.06);      /* cards and inputs */
+  --shadow-2:0 8px 24px rgba(28,22,14,.12);     /* menus, modals, drawers */
+  --lift:var(--shadow-1);--lift-hi:var(--shadow-1);
+  --brass-rim:inset 0 2px 0 rgba(var(--brass-rgb),.55);
+}
+html body{background:#f3f1ec;}
+html body::before{display:none;}
+html *,html *::before,html *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+html :is(.hero,.daily-strip,.sec-dark:not(#sources),.lhero):not(.wrap *){box-shadow:none;border-color:var(--rim);}
+html :is(.nav-inner,#main-nav .nav-inner,#main-nav.over-hero .nav-inner,.browse-source-menu,.lnav){background:#fff;}
+html :is(footer,#_#_):not(.wrap *){background:#fff;}
+html table.devtable th{background:#fff;}
+html :is(table.devtable,table.cra-table) td{background:#fff;}
+html table.devtable tbody tr:nth-child(even) td{background:#faf8f4;}
+html table.devtable tbody tr:hover td{background:#f4f0e6;}
+html details.chg-part[open]{background:#fff;}
+html :is(.thr-scope,.market-field){background:#fff;}
+html .thr-scope button.active{background:#f4f0e6;}
+/* Cards: no lift, no glow. Hover changes the border only. */
+html :is(.ql-card,.lib-feature,.lib-src,.st-trackcard,.tk-card,.fcard,.result-card,.study-mode,.market-panel,.callout){box-shadow:var(--shadow-1);}
+html :is(.ql-card,.lib-feature,.lib-src,.st-trackcard,.tk-card,.fcard,.result-card):hover{transform:none!important;box-shadow:var(--shadow-1)!important;border-color:#948b7c;}
+html .ql-card:hover{box-shadow:var(--brass-rim),var(--shadow-1)!important;}
+
+/* ── Sweep: shared controls ────────────────────────────────────── */
+/* One primary button and one secondary, everywhere. Brass is for the active state only. */
+html :is(.nav-cta,.lnav .cta,.ss-btn-primary,.lib-open-btn,.study-open-btn){
+  background:#1f3a5c!important;color:#fff!important;border:1px solid #1f3a5c!important;box-shadow:none!important;
+  border-radius:6px!important;font-size:14px;font-weight:600;min-height:40px;padding:0 16px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transform:none!important;
+}
+html :is(.nav-cta,.lnav .cta,.ss-btn-primary,.lib-open-btn,.study-open-btn):hover{background:#172e4a!important;border-color:#172e4a!important;}
+html .ss-btn-ghost{background:#fff;border:1px solid #cfc8ba;color:var(--ink);border-radius:6px;box-shadow:none;}
+html .lnav .cta{flex-shrink:0;}
+html .lnav .hdr-links{min-width:0;overflow:hidden;}
+/* the active link: a 2px underline, not a filled pill */
+html .lnav .hlink--on{background:none!important;color:var(--ink)!important;box-shadow:inset 0 -2px 0 #1f3a5c!important;border-radius:0!important;}
+
+/* ── Sweep: server page heroes ─────────────────────────────────── */
+html :is(.lhero,.st-daily,.st-sim-feature,.st-plate)::after{display:none!important;}
+html .lhero::before{display:none;}
+html .lhero h1{font-size:40px;line-height:46px;max-width:none;}
+@media(max-width:560px){html .lhero h1{font-size:30px;line-height:36px;}}
+/* facts are a line of text, not a row of buttons */
+html .lhero .stats{display:block;margin:0;font-size:14px;line-height:1.6;color:var(--muted);}
+html .lhero .stat{display:inline;background:none;border:0;padding:0;border-radius:0;font-size:14px;font-weight:500;color:inherit;}
+html .lhero .stat + .stat::before{content:"\00b7";margin:0 .45em;}
+html .lhero .stat b{color:inherit;font-weight:600;}
+html .hero-facts{margin:0;font-size:14px;line-height:1.6;font-weight:500;color:var(--muted);}
+
+/* ── Sweep: footer (every server page) ─────────────────────────── */
+html .sfoot-legal{margin:0 0 10px;max-width:840px;font-size:14px;line-height:1.55;color:var(--muted);}
+html .sfoot-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:14px;}
+html .sfoot-links a{color:var(--ink2,#2b2e35);text-decoration:none;font-weight:500;}
+html .sfoot-links a:hover{color:#1f3a5c;text-decoration:underline;}
+html .sfoot-meta{margin:0;font-size:13px;color:var(--muted);}
+
+/* ── Sweep: part pages ─────────────────────────────────────────── */
+html .part-kicker{margin:0 0 4px;font-size:13px;font-weight:500;color:var(--muted);}
+html main > h1{font-family:var(--serif);font-size:30px;line-height:36px;margin:0 0 6px;}
+html .part-meta{margin:0 0 18px;font-size:14px;color:var(--muted);}
+html .partpair .tag{font-size:12px;letter-spacing:.04em;}
+@media(max-width:640px){html .partpair .tag{align-self:flex-start;}}
+/* reading column ~80 characters; search, headings and Cite share its right edge */
+@media(min-width:1000px){html .part-cols{grid-template-columns:minmax(0,44rem) 260px;gap:64px;justify-content:start;}}
+html main section.sec :is(p,li,dd){max-width:none;}
+html .sec-hd{flex-wrap:nowrap;align-items:flex-start;}
+html .sec-hd > h2{flex:1 1 0;min-width:0;}
+/* subparts are group headings, heavier than the sections under them */
+html section.sec[id*="Subpart"]{border-top:2px solid var(--ink);padding-top:20px;}
+html section.sec[id*="Subpart"] .sec-hd > h2{font-family:var(--serif);font-size:24px;line-height:30px;font-weight:700;}
+html section.sec[id*="Subpart"] :is(.sec-cite,.srclink){display:none;}
+/* Contents: numbers in their own column; subparts in sentence case with a rule */
+html .ptoc-list a:has(.n){display:grid;grid-template-columns:var(--n,6ch) minmax(0,1fr);gap:8px;font-variant-numeric:tabular-nums;}
+html .ptoc-list a .n{color:var(--muted);}
+html .ptoc-list a[href*="Subpart"]{font-size:13px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--ink);border-top:1px solid var(--rim);border-radius:0;margin-top:8px;padding-top:10px;}
+html .ptoc-count{font-size:12px;letter-spacing:.04em;}
+/* fill-in form tables keep their header in view */
+html table.ratetable thead th{position:sticky;top:var(--pinned-h,64px);background:#fcfaf6;z-index:1;}
+/* Library: one neutral border, not eight source colours */
+html .libsrc[data-src]{--src:#d9d3c7;}
+html .libsrc:hover{transform:none;box-shadow:var(--shadow-1);border-color:#948b7c;}
+
+/* ── Sweep: study ──────────────────────────────────────────────── */
+/* the pinned lesson bar: a plain full-width strip, no floating glass ring */
+html .rz-bar{border:0!important;border-bottom:1px solid var(--rim)!important;background:#fff!important;height:54px;border-radius:0!important;box-shadow:none!important;}
+@media (max-width:600px){html .rz-bar{border-width:0 0 1px!important;height:54px;border-radius:0!important;}}
+/* kickers: sentence case, or gone where the title already says it */
+html .st-tc-kicker{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:#6f521a;}
+html .st-tools-label{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--muted);}
+html .st-sim-kick{display:none;}
+html .st-plate-eyebrow{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;}
+/* simulators: one solid navy card with a brass hairline */
+html .st-sim-feature{background:#12294a!important;box-shadow:none!important;border:1px solid rgba(176,138,62,.35);}
+html .st-sim-feature:hover{border-color:rgba(176,138,62,.7);transform:none;}
+/* daily drills: light cards, a step below the simulators */
+html .st-drills-h{margin:22px 0 4px;font-family:inherit;font-size:16px;font-weight:600;color:var(--ink);}
+html .st-plate{background:#fff!important;border:1px solid #e6e2d9!important;box-shadow:none!important;}
+html .st-plate::before{display:none;}
+html .st-plate:hover{border-color:#948b7c!important;transform:none!important;}
+html .st-plate b{color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;}
+html .st-plate-eyebrow,html .st-plate-meta{color:#6f521a;}
+html .st-plate-sub{color:var(--muted);font-size:14px;}
+html .st-plate-meta{border-top-color:#ece7dc;}
+html .st-mini-tile{color:var(--ink);background:#fff;border-color:#d9d3c7;}
+html .st-mini-hit{background:#1e6b43;border-color:#1e6b43;color:#fff;}
+html .st-mini-near{background:#e9d9a8;border-color:#c8ad62;color:var(--ink);}
+html .st-plate-art-ring svg circle{stroke:#d9d3c7;}
+html .st-plate-art-ring svg circle + circle{stroke:#6f521a;}
+html .st-plate-ring-n{color:var(--ink);}
+html .st-hub-done{color:var(--ink);}
+/* Board Sim: the scenario and the script as case-file excerpts on paper */
+html :is(.st-scenario,.st-script){background:#f7f5ef!important;color:var(--ink)!important;border:0!important;border-left:3px solid #b08a3e!important;border-radius:0 6px 6px 0!important;box-shadow:none!important;}
+html .st-scenario{font-family:var(--serif);font-size:18px;line-height:28px;}
+html .st-script p{color:var(--ink);}
+html :is(.st-scen-eyebrow,.st-script-head){text-transform:none;letter-spacing:0;font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);}
+html details.st-script > summary::before{content:none;}
+html .st-fw{margin:4px 0 0;padding-left:18px;}
+/* Which Part Governs: no tilted rubber stamp */
+html .st-gv-seal-stamp{animation:none;}
+html .st-gv-stampline{transform:none!important;border:0;padding:0;font-size:12px;letter-spacing:0;text-transform:none;color:var(--muted);}
+
+/* ── Sweep: Source Selection simulator ─────────────────────────── */
+html .ss-card::before{display:none;}
+html .ss-eyebrow{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:#6f521a;}
+html .ss-task{margin:4px 0 14px;font-size:15px;line-height:1.5;color:var(--muted);}
+html .ss-cover{display:grid;grid-template-columns:1fr;margin:14px 0 18px;border-top:1px solid var(--rim);}
+html .ss-cover > div{display:grid;grid-template-columns:minmax(10em,16em) 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--rim);}
+html .ss-cover dt{font-size:12px;font-weight:600;color:var(--muted);}
+html .ss-cover dd{margin:0;font-size:15px;font-weight:500;color:var(--ink);}
+@media(max-width:560px){html .ss-cover > div{grid-template-columns:1fr;gap:2px;}}
+html .ss-off .ss-off-name{font-family:inherit;font-weight:600;}
+html :is(.dod-table .num,.ss-off td:last-child){text-align:right;font-variant-numeric:tabular-nums;}
+@media(max-width:600px){html .ss-off-wrap{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);}}
+/* the document window: a paper strip header, the document as paper */
+html .ss-modal-card{background:#fff;border-radius:8px;}
+html .ss-modal-head{background:#fbfaf6;color:var(--ink);border-bottom:1px solid #d9d4c7;padding:10px 16px;border-radius:8px 8px 0 0;}
+html .ss-modal-lab{margin:0;font-size:12px;font-weight:600;color:#57545c;}
+html .ss-modal-close{background:none;color:#16263f;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;}
+html .ss-modal-close:hover{background:#f1ede4;}
+html .ss-doc{padding:40px 48px;}
+@media(max-width:560px){html .ss-doc{padding:20px 18px;}}
+html .cui-banner{background:none;border:0;border-radius:0;padding:0;margin:0 0 18px;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:none;color:#1a1a1a;text-align:center;}
+html .ss-doc > .cui-banner:last-child{margin:24px 0 0;}
+html .dod-header{text-align:left;border-bottom:1px solid #1a1a1a;}
+html .ss-doc ul{padding-left:22px;}
+html .dod-sig{border-top:0;font-style:normal;text-align:left;margin-left:55%;color:var(--ink);}
+@media(max-width:560px){html .dod-sig{margin-left:0;}}
+/* on a phone the simulator bands go full bleed */
+@media(max-width:600px){
+  html :is(.lband--room):not(.wrap *){margin-left:0;margin-right:0;border-radius:0;border-left:0;border-right:0;}
+  html .ss-wrap{padding-left:16px;padding-right:16px;}
+  html .ss-card{padding:16px 14px;}
+}
+html main > h1 .part-name{display:block;font-size:22px;line-height:28px;font-weight:600;color:var(--ink2,#2b2e35);margin-top:2px;}
+/* study course covers: flat navy with the volume numeral, no mark */
+html .st-tcover{background:#12294a!important;}
+html .st-tcover svg{display:none;}
+/* simulator facts as text, not chips */
+html .st-sim-chip{background:none!important;border:0!important;padding:0!important;color:#e9d9a8;font-weight:600;}
+html .st-sim-chip::after{content:" \00b7";color:rgba(233,217,168,.6);}
+
+/* ── Sweep: home page ──────────────────────────────────────────── */
+/* content is on the page at first paint: no reveal-on-scroll, no entrance animation */
+html .fade-up{opacity:1!important;transform:none!important;transition:none!important;}
+html :is(.hero-intro,.search-container,.hero-command-dock,.hero-statstrip,.hero-right,.hero-instrument,.hero-trychips,.hero-try,.hero-newhere){animation:none!important;}
+html .acqvault-wordmark{animation:none!important;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important;}
+html #hero .hero-headline{font-size:44px;line-height:50px;letter-spacing:-0.01em;max-width:20ch;color:var(--ink);}
+html .hero-headline :is(em,.hl-ink){color:inherit;font-style:normal;}
+@media(max-width:600px){html #hero .hero-headline{font-size:30px;line-height:36px;}}
+html .hero-sub{max-width:52ch;}
+/* example searches: one line of text links */
+html .hero-try{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--muted);}
+html .hero-try .trylink{font:inherit;color:#6f521a;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(111,82,26,.35);}
+html .hero-try .trylink:hover{text-decoration-color:currentColor;}
+/* live sources: a plain line of names */
+html .hero-source-strip b{background:none!important;border:0!important;padding:0!important;border-radius:0!important;font-weight:500;color:var(--ink2,#2b2e35)!important;font-size:13px;}
+html .hero-source-strip b + b::before{content:"\00b7";margin:0 .45em;color:var(--muted);}
+html .hero-live-dot{display:none;}
+/* the one search button: navy primary, no glow */
+html .hero .search-go{background:#1f3a5c!important;color:#fff!important;border-color:#1f3a5c!important;box-shadow:none!important;border-radius:6px;}
+html .hero .search-go:hover{background:#172e4a!important;}
+html .search-glow{display:none;}
+/* quick links: the card says what it is; no category chips */
+html .ql-chip{display:none;}
+html .ql-top:empty{display:none;}
+html .sources-note{margin:18px 0 0;font-size:14px;color:inherit;opacity:.85;}
+html .sources-note a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+/* section eyebrows that remain (injected sections): sentence case, one quiet style */
+html p.eyebrow{font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;}
+html p.eyebrow::before{content:none!important;}
+html #hero{background:#fff!important;}
+html #hero :is(.hero-glow,.hero-bg,.hero-aura){display:none!important;}
+html .hero-statstrip,html .hero-source-strip{border:0!important;background:none!important;box-shadow:none!important;padding-left:0;padding-right:0;}
+html .hero-source-strip{column-gap:0!important;row-gap:2px!important;}
+html .hero-live-label{margin-right:.6em;font-weight:600;color:var(--muted);}
+html .hero-live-count{display:none;}
+/* the daily strip: a quiet secondary action, site colours on the tiles */
+html .daily-cta{background:#fff!important;color:var(--ink)!important;border:1px solid #cfc8ba!important;box-shadow:none!important;border-radius:6px!important;}
+html .daily-strip :is(.dt-hit,.tile-hit,.d-hit){background:#1e6b43!important;border-color:#1e6b43!important;color:#fff!important;}
+/* market research: sentence-case labels, plain status line instead of chips */
+html .market-label{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--muted);}
+html .market-chip.live{background:none;border:0;padding:0;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--muted);}
+html .market-chip.live::before{display:none;}
+html .market-chip-btn{text-transform:none;letter-spacing:0;font-size:13px;}
+html #hero::before,html #hero::after{display:none!important;}
+html .daily-tiles .dt-hit{background:#1e6b43!important;border-color:#1e6b43!important;color:#fff!important;}
+html .daily-tiles .dt-near{background:#e9d9a8!important;border-color:#c8ad62!important;color:var(--ink)!important;}
+html #hero .hero-headline{max-width:none;}
+/* one data colour for every chart: navy, no blue */
+html:root{--data:#1f3a5c;}
+html .hi-bar{opacity:.85;}
+html #spending-dashboard :is(.dash-bar-track,.dash-mix-bar){background:rgba(31,58,92,.1);}
+/* type floor: nothing on the site below 12px */
+html:root{--fs-3xs:12px;--fs-2xs:12px;--fs-xs:12px;}
+/* the remaining primary actions join the one navy button */
+html :is(.osr-go,.market-btn,.market-action.primary){background:#1f3a5c!important;color:#fff!important;border:1px solid #1f3a5c!important;box-shadow:none!important;border-radius:6px!important;font-weight:600;}
+html :is(.osr-go,.market-btn,.market-action.primary):hover{background:#172e4a!important;}
+html .market-action:not(.primary){background:#fff;border:1px solid #cfc8ba;border-radius:6px;box-shadow:none;}
+/* status colours: site pairs, not stock Tailwind */
+html:root{--live:#1e6b43;--warn:#8a5a0b;--warn-bg:#fbf3e0;}
+/* home library band: covers are flat navy with the volume, no wheel; source tiles neutral */
+html .lib-cover-glyph{display:none;}
+html .lib-cover{background:#12294a!important;}
+html :is(.lib-cover-kind,.lib-cover-vol){letter-spacing:.04em;}
+html .lib-src-meta{text-transform:none;letter-spacing:0;font-size:12px;color:var(--muted);}
+html .lib-src-name::before{background:#b9ae9c!important;}
+html .lib-sources-label{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--muted);}
+html .study-mode-kick{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:#6f521a;}
+html .study-mode-name{font-family:inherit;font-weight:600;}
+html .osr-label{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--muted);}
+/* bullet lines in the official text: a hanging indent, sub-bullets one step in */
+html main section.sec p.bl{padding-left:1.1em;text-indent:-1.1em;margin-top:.2em;margin-bottom:.2em;}
+html main section.sec p.bl-2{margin-left:1.4em;}
+
+/* ── Sweep QA round 1 ──────────────────────────────────────────── */
+/* closed drawers sat just off-screen and their shadows darkened the right edge */
+html :is(#drawer,.market-board-tray){box-shadow:none!important;border-left:1px solid var(--rim);}
+/* nav: a 10px rounded bar (not a pill) so the 40px button sits inside it; one active style */
+html :is(.lnav-inner,#main-nav .nav-inner){border-radius:10px!important;}
+html :is(.lnav .cta,.nav-cta){min-height:34px;}
+html .nav-center .nav-pill{background:none!important;box-shadow:inset 0 -2px 0 #1f3a5c!important;border-radius:0!important;}
+html .nav-center a{color:var(--ink2,#2b2e35)!important;}
+/* footer: no watermark, no gradient rule */
+html footer::before{content:none!important;display:none!important;}
+html footer{border-image:none!important;}
+/* server Library covers: flat navy, no rings or wheel */
+html .libcover{background:#12294a!important;}
+html :is(.libcover,.lib-cover)::before,html .libcover::after,html .libcover svg{display:none!important;}
+html .libfeat:hover{transform:none;box-shadow:var(--shadow-1);border-color:#948b7c;}
+html .libfeat .desc{-webkit-line-clamp:unset!important;display:block!important;overflow:visible!important;}
+/* remaining tracked-caps labels: sentence case */
+html .libcat .eyebrow{display:none;}
+html :is(.thr-calc-label,.thr-list-label,.thr-group,.market-results-count,.libcover .kind,.libcover .vol small,.lib-cover-kind){text-transform:none!important;letter-spacing:0!important;font-size:13px;font-weight:600;}
+/* leftover gradient surfaces and buttons */
+html :is(.feedback-submit,.float-top){background:#1f3a5c!important;color:#fff!important;border-color:#1f3a5c!important;box-shadow:none!important;}
+html :is(.search-bar,.market-selectable,#library .lib-sources,#sources .source-status-panel){background:#fff!important;}
+html :is(.lib-dl-btn,.libfeat-foot .dl){background:#fff!important;color:var(--ink)!important;border:1px solid #cfc8ba!important;border-radius:6px!important;box-shadow:none!important;}
+html .rz-cover{background:#12294a!important;}
+html .rz-cover::before{display:none!important;}
+/* no entrance animation on the recent-awards rows */
+html .hi-row{animation:none!important;opacity:1!important;}
+/* 12px floor for the per-section cite controls and chart axes */
+html :is(.sec-cite,.sec-hd .srclink,.hi-axis,.hi-axis text){font-size:12px!important;}
+/* contents: numbers never break mid-number; active row only changes background */
+html .ptoc-list a .n{white-space:nowrap;}
+html .ptoc-list a{overflow-wrap:normal;hyphens:auto;}
+html .ptoc-list a.ptoc-active{box-shadow:none!important;}
+/* the rule/guidance callout stays on the reading column; the part pair centres */
+html .partpair{max-width:44rem;}
+@media(min-width:1000px){html .part-cols{justify-content:center;}}
+/* separators: none doubled, none dangling at a line start */
+html .st-sim-chip::after{content:none!important;}
+html .st-sim-chip{margin-right:.6em;}
+html .hero-source-strip{padding-left:0!important;}
+html .hero-source-strip b{white-space:nowrap;}
+html .hero-source-strip b + b::before{content:none!important;}
+html .hero-source-strip b:not(:last-of-type)::after{content:"\00b7";margin:0 .45em;color:var(--muted);}
+/* drills stack on small screens */
+@media(max-width:560px){html .st-plates{grid-template-columns:1fr!important;}}
+/* /changes counts and home promises: one line of text, not chips or a checklist */
+html .chg-stats{display:block;font-size:14px;color:var(--muted);}
+html .chg-stat{display:inline;background:none!important;border:0!important;padding:0!important;font-weight:500;}
+html .chg-stat + .chg-stat::before{content:"\00b7";margin:0 .45em;}
+html .trust-strip{display:block!important;}
+html .trust-strip li{display:inline!important;padding-left:0!important;}
+html .trust-strip li::before{content:none!important;}
+html .trust-strip li + li::before{content:"\00b7"!important;position:static!important;margin:0 .45em;color:inherit!important;font-weight:400!important;}
+
+/* ── Sweep QA round 2: interactive screens ─────────────────────── */
+/* phone search button: the label hides at ≤420px, so a magnifier shows instead */
+html .search-go-ic{display:none;}
+@media(max-width:420px){html .search-go-ic{display:block;}}
+/* dashboard on phones: tracks may shrink; long vendor names truncate */
+html .osr-dash{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));}
+@media(max-width:600px){html .osr-dash{grid-template-columns:minmax(0,1fr);}}
+html .dash-bar-name{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+html .osr-bar{margin-bottom:8px;}
+/* simulator on phones: each offeror becomes a block; the phase rail fades at the edge */
+@media(max-width:600px){
+  html .ss-off-wrap{-webkit-mask-image:none;mask-image:none;}
+  html .ss-off{min-width:0!important;}
+  html .ss-off thead{display:none;}
+  html .ss-off tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--rim);}
+  html .ss-off td{border:0!important;padding:0!important;text-align:left!important;}
+  html .ss-off td:first-child{grid-column:1/-1;}
+  html .ss-steps{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);}
+}
+/* the simulator's cost tables: amounts right-aligned on one line */
+html .dod-table td:last-child,html .dod-table tfoot td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+/* reader drawer: one navy primary, white secondaries */
+html .drawer-orig-btn{background:#1f3a5c!important;color:#fff!important;border:1px solid #1f3a5c!important;border-radius:6px!important;box-shadow:none!important;}
+html :is(.drawer-newtab-btn,.cite-copy-btn){background:#fff!important;color:var(--ink)!important;border:1px solid #cfc8ba!important;border-radius:6px!important;box-shadow:none!important;}
+/* study: one navy for every primary; the welcome-back card is paper */
+html :is(.rz-btn-go,.st-btn-primary,.st-btn.st-go,.rz-btn-primary){background:#1f3a5c!important;color:#fff!important;border-color:#1f3a5c!important;box-shadow:none!important;border-radius:6px!important;}
+html :is(.rz-btn-go,.st-btn-primary,.rz-btn-primary):hover{background:#172e4a!important;}
+html .st-resume{background:#fff!important;color:var(--ink)!important;border:1px solid var(--rim)!important;box-shadow:none!important;}
+html .st-resume *{color:inherit;}
+html .st-resume::before,html .st-resume::after{display:none!important;}
+html .st-resume .rz-btn:not(.rz-btn-ghost),html .st-resume a.rz-btn:not(.rz-btn-ghost){background:#1f3a5c!important;color:#fff!important;border-color:#1f3a5c!important;}
+html .st-resume .rz-btn-ghost{background:#fff!important;color:var(--ink)!important;border:1px solid #cfc8ba!important;}
+/* no medal or brass flourish on end screens */
+html .st-gv-seal,html .st-summary::before{display:none!important;}
+html .st-cb-hbar-me{background:#1e6b43!important;}
+html .st-sub{margin-inline:auto;}
+/* the last tracked-caps labels: sentence case, no brass dash */
+html :is(.rz-eyebrow,.rz-outline-head,.st-ask-kicker,.st-walk-head,.st-check-h,.st-cites-lab,.st-followup,.st-fu-debrief-head,.st-gv-kicker,.st-chip,.st-cb-cat,.st-cb-verdict,.st-sum-miss-head,.st-daily-eyebrow,.st-tc-continue,.st-lb-head,.ss-doc-lab,.dash-stat-label,.dash-panel-title){text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:600!important;}
+html :is(.rz-eyebrow,.st-walk-head,.st-sum-miss-head,.st-daily-eyebrow,.st-lb-head,.ss-doc-lab,.st-check-h)::before{content:none!important;}
+html .st-tc-continue{background:none!important;border:0!important;padding:0!important;color:#1e6b43!important;}
+/* source tags: one neutral treatment, not four colours */
+html .rc-tag{background:#f1ede4!important;color:var(--ink2,#2b2e35)!important;text-transform:none;letter-spacing:0;font-size:12px;}
+html .rz-cite{border-radius:6px!important;}
+/* modal and scrim on the paper scale */
+html :is(.modal,.feedback-modal .modal-card,.modal-card){border-radius:8px!important;}
+html body:has(.lnav):not(:has(.rz-bar))::after{background:#f3f1ec!important;}
+html .ss-cite-src{border-bottom:0!important;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(111,82,26,.4);display:inline;}

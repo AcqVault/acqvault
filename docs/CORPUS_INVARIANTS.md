@@ -60,6 +60,20 @@ that are *exactly* a furniture element may be dropped.
 ⚠️ A bare number line is **deliberately not** treated as furniture — only 13
 exist and some are real values in the text.
 
+### 4a. No furniture merged INTO a paragraph, no sentence split across paragraphs
+Invariant 4 only drops whole furniture lines. When the footer is glued onto real text it
+survives: FC 8.104 read *"19 Federal Acquisition Regulation (FAR) Companion If there is
+not…"* (113 FC paragraphs). And a page break left a blank line mid-sentence, so
+*"…ensure appropriate"* / *"Government personnel attend…"* (SSP A.5.1) and *"…The
+OUSW(C)"* / *"P/B is responsible…"* (FMR 3, 2.1.2) rendered as two paragraphs — 463 such
+breaks across FC/FMR/SSP/R-DFARS/PGI (2026-11-20). Blank lines are not rendered, so the
+check pairs consecutive NON-EMPTY lines. RFO is never repaired locally (refresh.py would
+diff it onto /changes); its three source-made breaks are listed in `SPLIT_OK`.
+→ `scripts/repair_pdf_artifacts.py --apply` (also run by `refresh.py` ship, before
+`gen_doc_hashes.py`). It records `output/hash-carry.json` so the cleanup does not flag
+pinned clauses "Updated" — `gen_doc_hashes.py` publishes the pre-cleanup hash until the
+text genuinely changes.
+
 ### 5. No PGI attachments
 Every DoD deviation memo bundles the regulation (Attachment A1) with a
 Procedures, Guidance & Information attachment (A2). PGI headings look like

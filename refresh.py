@@ -823,6 +823,11 @@ def ship_ledger(run_at):
 
 def ship(summary_line):
     print("\nShipping…")
+    # PDF page furniture / mid-sentence splits (idempotent; never touches rfo, so it cannot
+    # show up as an RFO diff on /changes). Runs BEFORE gen_doc_hashes so hash-carry.json
+    # keeps a pinned clause from flagging "Updated" for a cosmetic cleanup.
+    subprocess.run([sys.executable, str(BASE_DIR / "scripts" / "repair_pdf_artifacts.py"), "--apply"],
+                   cwd=str(BASE_DIR), check=True)
     subprocess.run([sys.executable, str(BASE_DIR / "scripts" / "gen_doc_hashes.py")],
                    cwd=str(BASE_DIR), check=True)
     stamp_checked(now_iso())
@@ -874,7 +879,7 @@ def ship(summary_line):
     # from this list, so a refresh shipped the new corpus with the OLD derived files: in-app
     # cross-references and hub part-names would drift out of sync with the corpus beside them.
     files = ["output/documents.json", "output/doc-hashes.json", "output/corpus-meta.json",
-             "output/changes-log.json", "output/refresh-report.json",
+             "output/hash-carry.json", "output/changes-log.json", "output/refresh-report.json",
              "output/xref-index.json", "output/part-labels.json", "sw.js", "index.html",
              "assets/vehicles.json", "assets/widgets.js"]
     subprocess.run(["git", "add"] + files, cwd=str(BASE_DIR), check=True)

@@ -106,10 +106,10 @@
       '<h2 class="ss-h2">' + esc(scen.title) + '</h2>' +
       train +
       '<p class="ss-hat">' + esc(scen.role) + '</p>' +
-      '<div class="ss-meta"><span class="ss-tag">' + esc(scen.value) + '</span><span class="ss-tag">' + esc(scen.type) + '</span><span class="ss-tag">' + scen.phases.length + ' decisions · untimed</span></div>' +
+      // The scenario's facts as a cover sheet, not a row of chips.
+      '<dl class="ss-cover"><div><dt>Estimated value</dt><dd>' + esc(scen.value) + '</dd></div><div><dt>Competition and basis for award</dt><dd>' + esc(scen.type) + '</dd></div><div><dt>Decisions</dt><dd>' + scen.phases.length + ', untimed</dd></div></dl>' +
       offerorTableHtml(false) +
       '<p class="ss-note">' + esc(scen.ratingNote) + ' <a class="ss-cite-src" href="' + esc(scen.ratingCite.u) + '">' + IC_ARROW + esc(scen.ratingCite.t) + '</a></p>' +
-      '<p class="ss-note" style="border-top:none;padding-top:2px">' + esc(scen.sourceNote) + '</p>' +
       '<div class="ss-actions"><button class="ss-btn ss-btn-primary" id="ss-begin">Begin the source selection ' + IC_ARROW + '</button></div></div>';
     el('ss-begin').onclick = begin;
     if (document.activeElement && document.activeElement !== document.body) el('ss-begin').focus();
@@ -174,7 +174,8 @@
          table first would be the wrong trade. */
       '<div class="ss-sim">' +
       '<div class="ss-sim-main">' +
-      '<div class="ss-card"><div class="ss-eyebrow">' + esc(phase.hat) + '</div><h2 class="ss-prog-title" tabindex="-1" id="ss-ptitle">' + esc(phase.title) + '</h2>' +
+      '<div class="ss-card"><div class="ss-eyebrow">Phase ' + (S.i + 1) + ' of ' + scen.phases.length + '</div><h2 class="ss-prog-title" tabindex="-1" id="ss-ptitle">' + esc(phase.title) + '</h2>' +
+      '<p class="ss-task">' + esc(phase.hat) + '</p>' +
       docChips +
       '<p class="ss-prompt">' + esc(phase.prompt) + '</p>' + opts + tail +
       '<div class="ss-actions" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line2)"><button class="ss-btn ss-btn-ghost" id="ss-reset" type="button" style="font-size:13px;padding:8px 14px;min-height:38px">Start over</button></div>' +
@@ -265,8 +266,9 @@
     var m = document.createElement('div');
     m.className = 'ss-modal'; m.id = 'ss-modal';
     m.innerHTML = '<div class="ss-modal-card" role="dialog" aria-modal="true" aria-label="Source selection document (training scenario)">' +
-      '<div class="ss-modal-head"><h3>' + d.title + '</h3><button class="ss-modal-close" id="ss-mclose" type="button" aria-label="Close document">✕</button></div>' +
-      '<div class="ss-doc"><div class="ss-train">Training · fictional record</div>' + htmlBody + '</div></div>';
+      '<div class="ss-modal-head"><p class="ss-modal-lab">Training scenario · fictional record</p><button class="ss-modal-close" id="ss-mclose" type="button" aria-label="Close document"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
+      // CUI marking at the foot too, the way a marked document carries it
+      '<div class="ss-doc">' + htmlBody + ((d.html.match(/<div class='cui-banner'>[^<]*<\/div>/) || [''])[0]) + '</div></div>';
     document.body.appendChild(m);
     document.body.style.overflow = 'hidden';
     m.addEventListener('click', function (e) { if (e.target === m) closeDoc(); });
@@ -348,7 +350,7 @@
     }
   });
 
-  fetch('/assets/source-selection.json?v=49c4d061c801')
+  fetch('/assets/source-selection.json?v=96a43a48bbbb')
     .then(function (r) { if (!r.ok) throw new Error('load'); return r.json(); })
     .then(function (data) {
       scen = data; S = load() || fresh();

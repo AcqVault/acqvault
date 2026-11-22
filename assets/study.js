@@ -1607,7 +1607,7 @@
         '<span class="st-plate-art st-hub-grid" aria-hidden="true">' + comboGridMini(G.combo) + '</span>' +
         '<b>The Combination</b>' +
         '<span class="st-plate-sub">' + (G.combo.win ? 'Cracked. The word was worth knowing \u2014 the debrief has the cite.' : 'Sealed for today \u2014 see the word and its cite in the debrief.') + '</span>' +
-        '<span class="st-plate-meta">View result &amp; copy your grid \u2192</span></button>'
+        '<span class="st-plate-meta">View result &amp; copy your grid</span></button>'
       : '<button class="st-plate" id="g-combo">' +
         '<span class="st-plate-eyebrow">Daily \u00b7 No. ' + no + '</span>' +
         '<span class="st-plate-art" aria-hidden="true">' +
@@ -1615,18 +1615,18 @@
           return '<span class="st-mini-tile' + (i === 1 || i === 4 ? ' st-mini-hit' : (i === 2 ? ' st-mini-near' : '')) + '">' + ch + '</span>';
         }).join('') + '</span>' +
         '<b>The Combination</b>' +
-        '<span class="st-plate-sub">Guess today\u2019s term of the trade in six tries \u2014 Wordle, for the acquisition world. Same word for everyone.</span>' +
-        '<span class="st-plate-meta">Play today\u2019s word \u2192</span></button>';
+        '<span class="st-plate-sub">Guess the day\u2019s acquisition term in six tries. Same word for everyone.</span>' +
+        '<span class="st-plate-meta">Play today\u2019s word</span></button>';
     var govMeta = govToday
-      ? 'Today\u2019s best ' + govToday.best.toLocaleString() + (gvBest > govToday.best ? ' \u00b7 record ' + gvBest.toLocaleString() : ' \u00b7 that\u2019s your record') + ' \u00b7 run it again \u2192'
-      : (gvBest ? 'Personal best ' + gvBest.toLocaleString() + ' \u00b7 play \u2192' : 'No score on the board yet \u00b7 play \u2192');
+      ? 'Today\u2019s best ' + govToday.best.toLocaleString() + (gvBest > govToday.best ? ' \u00b7 record ' + gvBest.toLocaleString() : ' \u00b7 that\u2019s your record') + ' \u00b7 run it again'
+      : (gvBest ? 'Personal best ' + gvBest.toLocaleString() + ' \u00b7 play' : 'No score on the board yet');
     var scen = deck.scenarios, scenDone = scen.filter(function (x) { return S.scen[x.id]; }).length;
     var scenReady = scen.filter(function (x) { return S.scen[x.id] === 3; }).length;
     return '<div class="st-tools-label">Interactive practice · jump in any time</div>' +
       '<div class="st-games-head"><h2 class="st-h2" style="margin:2px 0 0">Practice Range</h2>' +
       (run >= 2 ? '<span class="st-streak" title="Days in a row with at least one round played \u2014 weekends don\u2019t break it"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.4 3.1L10.8 5 8.4 7.2l.7 3.3L6 8.8l-3.1 1.7.7-3.3L1.2 5l3.4-.9z"/></svg>' + run + '-day streak</span>' : '') +
       '</div>' +
-      '<p class="st-sub">Practice by deciding, not reviewing \u2014 from the daily word to a 90-second reflex round to a full source selection you sit down with.</p>' +
+      '<p class="st-sub">Practice by deciding: two simulators you sit down with, and two short daily drills.</p>' +
       '<div class="st-sims">' +
       '<a class="st-sim-feature" href="/source-selection">' +
       '<span class="st-sim-kick">Simulator</span>' +
@@ -1643,12 +1643,13 @@
       '<span class="st-sim-go" aria-hidden="true">\u2192</span></button>' +
       '</div>' +
       donePanel +
+      '<h3 class="st-drills-h">Daily drills</h3>' +
       '<div class="st-plates">' + comboCard +
       '<button class="st-plate' + (govToday ? ' st-plate-played' : '') + '" id="g-governs">' +
       '<span class="st-plate-eyebrow">Tempo \u00b7 90 seconds' + (govToday ? ' \u00b7 played today' : '') + '</span>' +
       '<span class="st-plate-art st-plate-art-ring" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="rgba(228,196,119,.25)" stroke-width="4"/><circle cx="24" cy="24" r="19" fill="none" stroke="#e4c477" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="30" transform="rotate(-90 24 24)"/></svg><span class="st-plate-ring-n">90</span></span>' +
       '<b>Which Part Governs?</b>' +
-      '<span class="st-plate-sub">A situation flashes \u2014 call the part of the rulebook that governs it before the clock runs out. Combos multiply; misses teach.</span>' +
+      '<span class="st-plate-sub">A situation appears; name the part that governs it before the 90 seconds run out.</span>' +
       '<span class="st-plate-meta">' + govMeta + '</span></button>' +
       '</div>';
   }
@@ -3891,9 +3892,11 @@
       body: 'Out loud, first sentence: this is ' + esc(co.qtype || 'a frameworks question — name it, then walk it.') });
     if (sc.frameworks && sc.frameworks.length) {
       steps.push({ k: 'Named the framework in play', b: 'Name the framework(s) in play.',
-        body: sc.frameworks.map(function (f) {
-          return esc(typeof f === 'string' ? f : (f.framework + (f.why ? ' — ' + f.why : '')));
-        }).join('<br>') });
+        body: sc.frameworks.some(function (f) { return typeof f !== 'string' && f.why; })
+          ? '<ul class="st-fw">' + sc.frameworks.map(function (f) {
+              return '<li>' + esc(typeof f === 'string' ? f : (f.framework + (f.why ? ': ' + f.why : ''))) + '</li>';
+            }).join('') + '</ul>'
+          : esc(sc.frameworks.map(function (f) { return typeof f === 'string' ? f : f.framework; }).join(', ')) });
     }
     if (opener) {
       steps.push({ k: 'Anchored it in your own experience', b: 'Own it.',

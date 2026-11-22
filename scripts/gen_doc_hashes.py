@@ -13,7 +13,12 @@ When a clause's content changes between builds its hash changes (a pinned-it use
 hash algorithm here does NOT need to be mirrored in JavaScript.
 
 Hash = first 12 hex chars of SHA-1 over the UTF-8 content (48 bits; ample for change
-detection — we only ever compare hashes for the SAME id across builds)."""
+detection — we only ever compare hashes for the SAME id across builds).
+
+Exception — output/hash-carry.json {id: {from, to}}: a cosmetic cleanup that leaves the
+regulation's words intact (scripts/repair_pdf_artifacts.py) must not flag a pinned clause
+"Updated". While a doc's content still hashes to `to`, publish `from` (its pre-cleanup
+hash); once the text genuinely changes the real hash is published and the entry is pruned."""
 import json
 import hashlib
 import os
@@ -23,6 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "output", "documents.json")
 HASH_OUT = os.path.join(ROOT, "output", "doc-hashes.json")
 META_OUT = os.path.join(ROOT, "output", "corpus-meta.json")
+CARRY = os.path.join(ROOT, "output", "hash-carry.json")
 
 
 def content_hash(content):
@@ -38,11 +44,21 @@ def main():
     docs = [d for d in docs if d.get("source") != "compass"]
 
     # ── doc-hashes.json ────────────────────────────────────────────────────
-    hashes = {}
+    carry = json.load(open(CARRY, encoding="utf-8")) if os.path.exists(CARRY) else {}
+    hashes, still = {}, {}
     for d in docs:
         did = d.get("id")
         if did:
-            hashes[did] = content_hash(d.get("content", ""))
+            h = content_hash(d.get("content", ""))
+            c = carry.get(did)
+            if c and c.get("to") == h:
+                still[did] = c
+                h = c["from"]
+            hashes[did] = h
+    if still != carry:
+        with open(CARRY, "w", encoding="utf-8") as f:
+            json.dump(still, f, separators=(",", ":"), ensure_ascii=False)
+        print(f"pruned hash-carry.json: {len(carry)} -> {len(still)} entries")
     with open(HASH_OUT, "w", encoding="utf-8") as f:
         json.dump(hashes, f, separators=(",", ":"), ensure_ascii=False)
     print(f"wrote {HASH_OUT}: {len(hashes)} hashes, {os.path.getsize(HASH_OUT):,} bytes")

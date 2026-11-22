@@ -380,7 +380,7 @@
     p.inert = true;
     p.innerHTML =
       '<div class="saved-head"><div class="saved-head-title">★ Saved</div>' +
-      '<button class="saved-close" id="saved-close" aria-label="Close saved panel">✕</button></div>' +
+      '<button class="saved-close" id="saved-close" aria-label="Close saved panel"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
       '<div class="saved-body">' +
         '<section class="saved-sec"><h3 class="saved-sec-h">Pinned clauses<span class="saved-n" id="saved-n-clauses"></span></h3>' +
         '<div class="saved-list" id="saved-clauses"></div></section>' +
@@ -426,7 +426,7 @@
               '<div class="saved-item-title">' + esc(c.title || 'Untitled') + '</div>' +
               (c.filename ? '<div class="saved-item-sub">' + esc(c.filename) + '</div>' : '') +
             '</button>' +
-            '<button class="saved-item-del" data-act="del-clause" data-id="' + esc(c.id) + '" aria-label="Remove pinned clause">✕</button>' +
+            '<button class="saved-item-del" data-act="del-clause" data-id="' + esc(c.id) + '" aria-label="Remove pinned clause"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
           '</div>' +
           (chg ? '<button class="saved-diff-toggle" type="button" data-act="show-diff" data-id="' + esc(c.id) + '" aria-expanded="false">See what changed</button>' +
                  '<div class="saved-diff-wrap" data-open="0"><div class="saved-diff-clip"><div class="saved-diff"></div></div></div>' : '') +
@@ -447,7 +447,7 @@
             '<div class="saved-item-title">' + esc(s.q) + '</div>' +
             '<div class="saved-item-sub">' + scope + '</div>' +
           '</button>' +
-          '<button class="saved-item-del" data-act="del-search" data-idx="' + idx + '" aria-label="Remove saved search">✕</button>' +
+          '<button class="saved-item-del" data-act="del-search" data-idx="' + idx + '" aria-label="Remove saved search"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
         '</div>';
       }).join('');
     }
@@ -518,7 +518,7 @@
     tip.id = 'pin-coach'; tip.className = 'pin-coach'; tip.setAttribute('role', 'status');
     tip.innerHTML = '<span class="pin-coach-star" aria-hidden="true">★</span>' +
       '<span class="pin-coach-text"><b>Save the clauses you rely on.</b> AcqVault flags you when its indexed copy of the text changes — and shows you exactly what.</span>' +
-      '<button type="button" class="pin-coach-x" aria-label="Dismiss">✕</button>';
+      '<button type="button" class="pin-coach-x" aria-label="Dismiss"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
     // Inline above the first result, never floating over one (it covered result #1).
     var list = document.getElementById('results-list');
     if (!list) return;

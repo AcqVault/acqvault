@@ -170,6 +170,21 @@ function authorityLine(source) {
   if (source === 'category-management') return 'The authoritative source is the official category management guidance published by the FAR Council.';
   return 'The authoritative sources are the signed DoD class deviations and the official text at <a href="https://www.acquisition.gov/far-overhaul" rel="noopener">acquisition.gov</a>.';
 }
+// One footer for every server page (the home page carries the same three rows).
+let corpusMetaCache;
+function lastReindexed() {
+  if (corpusMetaCache === undefined) {
+    try { corpusMetaCache = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'output', 'corpus-meta.json'), 'utf8')); } catch (e) { corpusMetaCache = null; }
+  }
+  const d = new Date(corpusMetaCache && (corpusMetaCache.newest_indexed_at || corpusMetaCache.generated_at));
+  return isNaN(d) ? '' : `${['January','February','March','April','May','June','July','August','September','October','November','December'][d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+}
+function siteFooter(source, lead) {
+  const when = lastReindexed();
+  return `${lead || ''}<p class="sfoot-legal">AcqVault is an <strong>unofficial research aid</strong>, not legal advice and not an official source. ${authorityLine(source)} Always verify before relying on any result in a contract file.</p>
+<nav class="sfoot-links" aria-label="Site"><a href="/what-is-the-rfo">What is the RFO</a><a href="/deviations">Deviations</a><a href="/changes">What changed</a><a href="/library">Library</a><a href="/study">Study</a><a href="/?feedback=1">Feedback</a></nav>
+<p class="sfoot-meta">${when ? `Last re-indexed ${when} · ` : ''}© ${new Date().getUTCFullYear()} AcqVault</p>`;
+}
 function hubUnit(source, n) {
   if (source === 'fmr') return n === 1 ? 'volume' : 'volumes';
   if (source === 'ssp') return 'sections and appendices';
@@ -382,9 +397,9 @@ function partPairBanner(source, part, pairIdx) {
   const href = `/${other}/part-${encodeURIComponent(String(part))}`;
   const disp = esc(displayPartForSource(source, part));
   if (source === 'pgi') {
-    return `<div class="partpair partpair-pgi"><span class="tag">Guidance</span><div><strong>This is the PGI — it does not bind.</strong> It is the procedural half of the DoD class deviation: how to carry out a rule, not the rule itself. The binding text is <a href="${href}">R-DFARS Part ${disp}</a>. Only the PGI reissued by the deviation memos is indexed here, so a part carries fewer PGI sections than it does rules.</div></div>`;
+    return `<div class="partpair partpair-pgi"><span class="tag">Guidance</span><div><strong>Guidance; it does not bind.</strong> Binding text: <a href="${href}">R-DFARS Part ${disp}</a>. Only PGI reissued by the deviation memos is indexed here.</div></div>`;
   }
-  return `<div class="partpair partpair-rule"><span class="tag">Rule</span><div><strong>This is the binding text.</strong> The same deviation also ships procedures for parts of this part — see <a href="${href}">R-DFARS PGI Part ${disp}</a>, which is guidance and does not impose requirements.</div></div>`;
+  return `<div class="partpair partpair-rule"><span class="tag">Rule</span><div><strong>Binding text.</strong> Procedures for parts of it: <a href="${href}">R-DFARS PGI Part ${disp}</a> (guidance; it does not bind).</div></div>`;
 }
 
 // A clause published with variants opens each one with "Basic." or "Alternate N."
@@ -866,7 +881,10 @@ function renderContent(content, title, anchorBase, tables, source, partNum) {
         if (rest) out.push(`<p${pcls}>` + srvLinkify(esc(rest), source, anchorBase) + '</p>');
       } else if (!cmSkipLine(source, partNum, t, cmSkip)) {
         const body = srvLinkify(esc(t), source, anchorBase);
-        out.push(`<p${pcls}>` + (fmrHeadingLine(t, source) ? `<strong>${body}</strong>` : body) + '</p>');
+        // "• item" / "○ sub-item" lines (SSP, FAR Companion) get a hanging indent so they read
+        // as a list and its sub-list; the text itself is unchanged.
+        const bcls = !pcls && /^[•●▪]\s/.test(t) ? ' class="bl"' : (!pcls && /^○\s/.test(t) ? ' class="bl bl-2"' : '');
+        out.push(`<p${pcls || bcls}>` + (fmrHeadingLine(t, source) ? `<strong>${body}</strong>` : body) + '</p>');
         const vis = cmVisualAfterLine(source, partNum, t, cmFlags);
         if (vis) out.push(vis);
       }
@@ -896,7 +914,7 @@ function metaDescription(docs) {
 const STYLE = `@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
 @font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:swap;src:url(/assets/fonts/source-serif4-latin.woff2) format('woff2');}
-:root{--ink:#13151b;--muted:#5e5d66;--line:#948b7c;--line2:#e8e5de;--line-ctl:#948b7c;--accent:#87651c;--bg:#fff;--r-sm:4px;--r-md:10px;--r-lg:14px;--r-xl:20px;--r-2xl:28px;--r-pill:999px;--ls-tight:-0.02em;--ls-tighter:-0.025em;--ls-snug:-0.01em;--ls-wide:0.04em;--ls-caps:0.06em;--ls-wider:0.07em;--ls-widest:0.08em;--shadow-rgb:28,22,14;--brass-rgb:135,101,28;--brass-bright-rgb:228,196,119;--navy-rgb:15,37,64;--brass:#87651c;--brass-ink:#5e4715;--brass-bright:#e4c477;--brass-deep:#6f521a;--brass-line:rgba(154,115,32,0.40);--ink-from:#173a60;--ink-mid:#0f2540;--ink-to:#0a1c33;--serif:'Source Serif 4',Georgia,'Times New Roman',serif;--ink2:#262a31;--ink3:#474c55;--muted2:#6f6c74;--cm-bg:#e6e8ea;--cm-txt:#333f49;--fs-xs:11px;--fs-sm:12px;--fs-base:13px;--fs-md:14px;--fs-lg:15px;--fw-heavy:800;--fw-black:850;--ok:#1e6b43;--ok-ink:#155433;--ok-bg:#eef7f0;--ok-line:rgba(30,107,67,.45);--bad:#b3261e;--bad-ink:#8c2b23;--bad-bg:#fdf0ef;--bad-line:rgba(179,38,30,.42)}
+:root{--ink:#13151b;--muted:#5e5d66;--line:#948b7c;--line2:#e8e5de;--line-ctl:#948b7c;--accent:#87651c;--bg:#fff;--r-sm:4px;--r-md:10px;--r-lg:14px;--r-xl:20px;--r-2xl:28px;--r-pill:999px;--ls-tight:-0.02em;--ls-tighter:-0.025em;--ls-snug:-0.01em;--ls-wide:0.04em;--ls-caps:0.06em;--ls-wider:0.07em;--ls-widest:0.08em;--shadow-rgb:28,22,14;--brass-rgb:135,101,28;--brass-bright-rgb:228,196,119;--navy-rgb:15,37,64;--brass:#87651c;--brass-ink:#5e4715;--brass-bright:#e4c477;--brass-deep:#6f521a;--brass-line:rgba(154,115,32,0.40);--ink-from:#173a60;--ink-mid:#0f2540;--ink-to:#0a1c33;--serif:'Source Serif 4',Georgia,'Times New Roman',serif;--ink2:#262a31;--ink3:#474c55;--muted2:#6f6c74;--cm-bg:#e6e8ea;--cm-txt:#333f49;--fs-xs:12px;--fs-sm:12px;--fs-base:13px;--fs-md:14px;--fs-lg:15px;--fw-heavy:800;--fw-black:850;--ok:#1e6b43;--ok-ink:#155433;--ok-bg:#eef7f0;--ok-line:rgba(30,107,67,.45);--bad:#b3261e;--bad-ink:#8c2b23;--bad-bg:#fdf0ef;--bad-line:rgba(179,38,30,.42)}
 *{box-sizing:border-box}body{margin:0;font-family:'Inter',-apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
 ::selection{background:rgba(var(--brass-rgb),0.16);color:var(--ink)}
 mark{background:rgba(var(--brass-rgb),0.20);color:var(--ink);border-radius:2px;padding:0 1px}
@@ -953,7 +971,7 @@ section.sec p a.xref:hover{text-decoration-color:var(--accent)}
 .pair{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 9px;margin:0 0 12px;padding:7px 12px;border-radius:var(--r-sm);font-size:var(--fs-base);line-height:1.45}
 .pair-pgi{background:#efe5df;border-left:2px solid #7a5a4a}
 .pair-rule{background:#f7f6f2;border-left:2px solid var(--accent)}
-.pair .lead{font-weight:800;text-transform:uppercase;letter-spacing:var(--ls-caps);font-size:10px;flex-shrink:0}
+.pair .lead{font-weight:800;text-transform:uppercase;letter-spacing:var(--ls-caps);font-size:12px;flex-shrink:0}
 .pair-pgi .lead{color:#5b4136}
 .pair-rule .lead{color:var(--accent)}
 .pair a{font-weight:700;text-decoration:underline;text-underline-offset:2px}
@@ -963,7 +981,7 @@ section.sec p a.xref:hover{text-decoration-color:var(--accent)}
 .partpair{display:flex;gap:11px;margin:0 0 24px;padding:13px 16px;border-radius:var(--r-md);font-size:var(--fs-base);line-height:1.6}
 .partpair-pgi{background:#efe5df;border-left:3px solid #7a5a4a;color:#5b4136}
 .partpair-rule{background:#f7f6f2;border-left:3px solid var(--accent);color:var(--ink)}
-.partpair .tag{flex-shrink:0;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:var(--ls-wider);padding:3px 8px;border-radius:var(--r-sm);height:fit-content;margin-top:1px}
+.partpair .tag{flex-shrink:0;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:var(--ls-wider);padding:3px 8px;border-radius:var(--r-sm);height:fit-content;margin-top:1px}
 .partpair-pgi .tag{background:#7a5a4a;color:#fff}
 .partpair-rule .tag{background:var(--accent);color:#fff}
 .partpair a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
@@ -1072,7 +1090,7 @@ table.ratetable tr:last-child th,table.ratetable tr:last-child td{border-bottom:
 .libcover svg{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;opacity:.22}
 .libcover .kind{position:relative;font-size:var(--fs-xs);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#dcc081}
 .libcover .vol{position:relative;font-family:var(--serif);font-weight:700;font-size:30px;color:#f3f6fa;line-height:1}
-.libcover .vol small{display:block;font-family:Inter,system-ui,sans-serif;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(214,226,240,.62);margin-bottom:5px}
+.libcover .vol small{display:block;font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(214,226,240,.62);margin-bottom:5px}
 .libfeat-body{display:flex;flex-direction:column;gap:5px;padding:14px 16px;flex:1}
 .libfeat-body h3{font-size:16px;font-weight:800;letter-spacing:var(--ls-tight);margin:0;line-height:1.25;color:var(--ink)}
 .libfeat-body .desc{font-size:var(--fs-base);color:#3d444d;line-height:1.5;margin:0;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -1264,14 +1282,14 @@ mark.pn-mark.active{background:var(--brass-bright);box-shadow:0 0 0 2px rgba(var
 // Every shell() page used to get Home + Search and nothing else, so a reader on a
 // part page had no route to Study, Library or the deviations index. The current
 // page is marked from `canonical` rather than a new argument at 8 call sites.
-const NAV = [['/library','Library'],['/study','Study'],['/source-selection','Source Selection'],['/deviations','Deviations'],['/changes','Changes']];
+const NAV = [['/library','Library'],['/study','Study'],['/#toolkit','Toolkit'],['/source-selection','Source Selection'],['/deviations','Deviations'],['/changes','Changes'],['/#market-research','Market Research'],['/#spending-dashboard','Spending']];
 function navLinks(canonical) {
   const here = String(canonical || '').replace(SITE, '').replace(/[?#].*$/, '').replace(/\/$/, '');
   const link = (href, label) => {
     const cur = here === href || (href !== '/' && here.startsWith(href + '/'));
     return `<a class="hlink${cur ? ' hlink--on' : ''}"${cur ? ' aria-current="page"' : ''} href="${href}">${label}</a>`;
   };
-  return link('/?home=1', 'Home') + NAV.map(([h, l]) => link(h, l)).join('') + link('/?feedback=1', 'Feedback');
+  return NAV.map(([h, l]) => link(h, l)).join('');
 }
 
 // One copy of the mark: it was a function-local const in four renderers and
@@ -1284,7 +1302,7 @@ const BRAND_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="
 function lnavHtml(canonical) {
   return `<header class="lnav"><div class="lnav-inner"><a class="brand" href="/?home=1">${BRAND_SVG}AcqVault</a>` +
          `<nav class="hdr-links" aria-label="Sections">${navLinks(canonical)}</nav>` +
-         `<a class="cta" href="/?q=">Search all sources →</a>` +
+         `<a class="cta" href="/?q=">Search</a>` +
          `<details class="lnav-menu"><summary aria-label="Menu"><span class="lnav-menu-bars" aria-hidden="true"><i></i><i></i></span></summary>` +
          `<nav class="lnav-sheet" aria-label="Menu">${navLinks(canonical)}</nav></details></div></header>`;
 }
@@ -1322,7 +1340,7 @@ ${lnavHtml(canonical)}${hero ? `
 ${hero}` : ''}
 <div class="wrap${wide ? ' wrap--wide' : ''}">
 <main id="main" tabindex="-1">${body}</main>
-<footer>AcqVault is an <strong>unofficial research aid</strong> — not legal advice and not an official source. ${authorityLine(source)} Always verify before relying on any result in a contract file.</footer>
+<footer>${siteFooter(source)}</footer>
 </div>`}
 ${partNav ? `<script src="/assets/part-nav.js?v=${PART_NAV_V}" defer></script>` : ''}
 <script src="/assets/analytics.js?v=${ANALYTICS_V}" defer></script>
@@ -1374,8 +1392,10 @@ function updatedChip(id, upd) {
 // "15.101 Early exchanges with industry" → the number in its own span so the eye can
 // walk the numbers down the page; textContent is unchanged, character for character.
 function secTitleHtml(title) {
-  const m = /^((?:Subpart\s+)?\d[\d.\-]*)(\s+)(.+)$/i.exec(String(title || ''));
-  return m ? `<span class="sec-num">${esc(m[1])}</span>${m[2]}${esc(m[3])}` : esc(title);
+  const m = /^((?:Subpart\s+|FC\s+|PGI\s+|Section\s+)?(?:[A-Z]\.)?\d[\w.\-()]*:?)(\s+)(.+)$/i.exec(String(title || ''));
+  if (!m) return esc(title);
+  const rest = m[3].replace(/\s+-\s+/, ' – ').replace(/\.$/, '');
+  return `<span class="sec-num">${esc(m[1])}</span>${m[2]}${esc(rest)}`;
 }
 function renderPartPage(source, part) {
   const meta = SOURCES[source];
@@ -1475,15 +1495,18 @@ ${renderContent(d.content, d.title, anchor, d.tables, source, part)}
   // screen as a 6-section one.
   const toc = docs.length > 1 ? `<nav class="ptoc" id="ptoc" aria-labelledby="ptoc-h">
 <div class="ptoc-head"><h2 id="ptoc-h">Contents</h2><span class="ptoc-count">${docs.length} section${docs.length !== 1 ? 's' : ''}</span></div>
-<ol class="ptoc-list">${docs.map(d => {
+<ol class="ptoc-list" style="--n:${Math.min(14, Math.max(4, ...docs.map(d => ((/^((?:FC\s+|PGI\s+|Section\s+)?(?:[A-Z]\.)?\d[\w.\-()]*:?)\s/.exec(String(d.title || '')) || ['', ''])[1].replace(/^(?:PGI|Section)\s+/, '').replace(/:$/, '').length)))) + 1}ch">${docs.map(d => {
     const a = esc(d.anchor || d.id);
-    return `<li><a href="#${a}">${esc(d.title)}</a></li>`;
+    // number and title in their own columns so the numbers line up down the list
+    const m = /^((?:FC\s+|PGI\s+|Section\s+)?(?:[A-Z]\.)?\d[\w.\-()]*:?)\s+(.+)$/.exec(String(d.title || ''));
+    return m ? `<li><a href="#${a}"><span class="n">${esc(m[1].replace(/^(?:PGI|Section)\s+/, '').replace(/:$/, ''))}</span><span>${esc(m[2].replace(/\.$/, ''))}</span></a></li>` : `<li><a href="#${a}">${esc(d.title)}</a></li>`;
   }).join('')}</ol>
 </nav>` : '';
 
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="/?home=1">AcqVault</a> › <a href="/${source}">${esc(meta.name)}</a> › ${esc(label)}</nav>
-<h1>${esc(meta.name)} · ${esc(label)}</h1>
-<p class="lede">${esc(meta.desc)} Full text of ${esc(label)} (${docs.length} ${docs.every(d => /^Chapter /.test(d.title || '')) ? 'chapter' : 'section'}${docs.length !== 1 ? 's' : ''}), searchable at <a href="/?q=part%20${esc(part)}">AcqVault</a>.</p>
+<p class="part-kicker">${esc(meta.name)}</p>
+<h1>${esc(label)}${(() => { const nm = (partNames()[source] || {})[String(part)]; return nm && !label.includes(nm) ? ` <span class="part-name">${esc(nm)}</span>` : ''; })()}</h1>
+<p class="part-meta">${docs.length} ${docs.every(d => /^Chapter /.test(d.title || '')) ? 'chapter' : 'section'}${docs.length !== 1 ? 's' : ''}${lastReindexed() ? ` · Re-indexed ${lastReindexed()}` : ''}</p>
 ${partPairBanner(source, part, pairIdx)}
 ${partSrc}
 <div class="part-cols" data-cite="${esc(meta.short)}"><div class="pn-search" id="pn-search" role="search"></div>${toc}<div class="part-main">${sections}</div></div>`;
@@ -1500,7 +1523,6 @@ const FAR_SUBCHAPTERS = [
   [27, 33, 'General Contracting Requirements'], [34, 41, 'Special Categories of Contracting'],
   [42, 51, 'Contract Management'], [52, 53, 'Clauses and Forms'], [54, 999, 'DoD-only supplements']
 ];
-const HUB_SEAL = '<svg class="lib-seal" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="hs-g" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#f2d89a"/><stop offset="48%" stop-color="#cda857"/><stop offset="100%" stop-color="#876514"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#hs-g)" stroke="#6f521a" stroke-width="1.5"/><circle cx="50" cy="50" r="42" fill="none" stroke="#6f521a" stroke-width="1" stroke-dasharray="1.2 2.6" opacity="0.55"/><circle cx="50" cy="50" r="22" fill="none" stroke="#16263f" stroke-width="2.4" opacity="0.9"/><g stroke="#16263f" stroke-width="3" stroke-linecap="round" opacity="0.9"><line x1="50" y1="33" x2="50" y2="41"/><line x1="50" y1="67" x2="50" y2="59"/><line x1="33" y1="50" x2="41" y2="50"/><line x1="67" y1="50" x2="59" y2="50"/></g><circle cx="50" cy="50" r="5.5" fill="#16263f" opacity="0.9"/></svg>';
 
 function renderHubPage(source) {
   const meta = SOURCES[source];
@@ -1516,7 +1538,7 @@ function renderHubPage(source) {
   const link = p => {
     const nm = names[String(p)] || names[String(displayPartForSource(source, p))];
     return `<a href="/${source}/part-${encodeURIComponent(p)}">${esc(partLabel(source, p))}` +
-           (nm ? `<span class="hublabel">${esc(nm)}</span>` : '') + `</a>`;
+           (nm && source !== 'ssp' && !partLabel(source, p).includes(nm) ? `<span class="hublabel">${esc(nm)}</span>` : '') + `</a>`;
   };
   // FAR-numbered sources are picked by subchapter, the way the book is organised:
   // 49 identical cards gave the reader nothing to scan by. Other sources (FMR
@@ -1541,11 +1563,9 @@ function renderHubPage(source) {
   const unit = hubUnit(source, parts.length);
   const hero = `<section class="lband lhero" aria-label="Overview"><div class="lband-inner">
 <nav class="crumbs"><a href="/?home=1">AcqVault</a> › ${esc(meta.name)}</nav>
-<div class="eyebrow">AcqVault · Full text</div>
 <h1>${esc(meta.name)}</h1>
 <p class="lede">${esc(meta.desc)}</p>
-<div class="stats"><span class="stat"><b>${parts.length}</b> ${esc(unit)}</span><span class="stat">Free · no account</span><span class="stat">Official text, every word</span></div>
-${HUB_SEAL}
+<div class="stats"><span class="stat"><b>${parts.length}</b> ${esc(unit)}</span><span class="stat">Official text</span></div>
 </div></section>`;
   const body = `<p class="lede lede--hub">Browse all ${parts.length} ${unit} below, or <a href="/?home=1">search the full text</a>.</p>
 ${devLink}
@@ -1580,11 +1600,9 @@ function renderDeviationsPage() {
   const withMemo = rows.filter(r => r.pdf_url).length;
   const hero = `<section class="lband lhero" aria-label="Overview"><div class="lband-inner">
 <nav class="crumbs"><a href="/?home=1">AcqVault</a> › <a href="/r-dfars">R-DFARS Deviations</a> › Index</nav>
-<div class="eyebrow">AcqVault · R-DFARS</div>
 <h1>R-DFARS Deviations Index</h1>
 <p class="lede">Every DoD class deviation implementing the Revolutionary FAR Overhaul, with its RFO part, legacy DFARS reference, effective date, and DARS tracking number.</p>
 <div class="stats"><span class="stat"><b>${rows.length}</b> deviations</span><span class="stat"><b>${withMemo}</b> signed memos</span><span class="stat">Linked to the full text</span></div>
-${HUB_SEAL}
 </div></section>`;
   const body = `<p class="lede lede--hub">Click a part for the full text on AcqVault, or the signed memo for the authoritative source.</p>
 <table class="devtable">
@@ -1690,17 +1708,15 @@ ${cat.blurb ? `<p class="catblurb">${esc(cat.blurb)}</p>` : ''}
 <main id="main" tabindex="-1">
 <section class="lband lhero"><div class="lband-inner">
 <nav class="crumbs"><a href="/?home=1">AcqVault</a> › Library</nav>
-<div class="eyebrow">AcqVault · Library</div>
 <h1>The reference shelf for federal&nbsp;acquisition</h1>
-<p class="lede">Field guides, templates, and the full text of every indexed source — one place to pull what you need.</p>
+<p class="lede">Field guides, templates and the full text of every indexed source.</p>
 <div class="stats"><span class="stat"><b>${totalItems}</b> resources</span><span class="stat">Free · no account</span><span class="stat">Source text re-indexed monthly</span></div>
-<svg class="lib-seal" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="ls-g" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#f2d89a"/><stop offset="48%" stop-color="#cda857"/><stop offset="100%" stop-color="#876514"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#ls-g)" stroke="#6f521a" stroke-width="1.5"/><circle cx="50" cy="50" r="42" fill="none" stroke="#6f521a" stroke-width="1" stroke-dasharray="1.2 2.6" opacity="0.55"/><circle cx="50" cy="50" r="22" fill="none" stroke="#16263f" stroke-width="2.4" opacity="0.9"/><g stroke="#16263f" stroke-width="3" stroke-linecap="round" opacity="0.9"><line x1="50" y1="33" x2="50" y2="41"/><line x1="50" y1="67" x2="50" y2="59"/><line x1="33" y1="50" x2="41" y2="50"/><line x1="67" y1="50" x2="59" y2="50"/></g><circle cx="50" cy="50" r="5.5" fill="#16263f" opacity="0.9"/></svg>
 </div></section>
 ${catHtml}
 </main>
 <footer class="lband lband--foot"><div class="lband-inner">
 <p class="lfoot-note"><strong>Originals</strong> are written by AcqVault as research aids. <strong>Source documents</strong> are compiled from official material and regenerated monthly.</p>
-<p class="lfoot-legal">AcqVault is an <strong>unofficial research aid</strong> — not legal advice and not an official source. The authoritative sources are the signed DoD class deviations and the official text at <a href="https://www.acquisition.gov/far-overhaul" rel="noopener">acquisition.gov</a>. Always verify before relying on any result in a contract file.</p>
+${siteFooter()}
 </div></footer>`;
 
   return shell({ title, description, canonical, jsonld, body, bleed: true, ogImage: 'og-library-v2.png' });
@@ -1847,11 +1863,9 @@ ul.chg-other{font-size:var(--fs-md);color:var(--muted);margin:4px 0 0;padding-le
 
   const hero = `<section class="lband lhero" aria-label="Overview"><div class="lband-inner">
 <nav class="crumbs"><a href="/?home=1">AcqVault</a> › What changed</nav>
-<div class="eyebrow">AcqVault · Change record</div>
 <h1>What changed</h1>
-<p class="lede">Every re-index, diffed against the last copy — the sections whose wording moved, with the date it moved. Cite it when you need to show a regulation changed under you.</p>
+<p class="lede">Every re-index, compared with the last copy: the sections whose wording changed, and the date it changed.</p>
 <div class="stats"><span class="stat"><b>${runs.length}</b> refreshes logged</span><span class="stat">Latest ${fmtRunDate(latest.run_at)}</span><span class="stat">Links to current text</span></div>
-${HUB_SEAL}
 </div></section>`;
   const body = `${CHG_STYLE}<span id="chg-latest" data-run="${esc(latest.run_at)}" hidden></span><script src="/assets/seen.js?v=${SEEN_V}" defer></script><p class="lede lede--hub">Each time AcqVault re-fetches a source it diffs the new text against the last copy and records the sections whose wording moved. This is that log — cite it when you need to show a regulation changed under you. It records CHANGES to text already indexed, so a source&rsquo;s first ingest does not appear here, and a source is listed only for the runs in which it was re-fetched. Section links open the current full text; always verify against the signed deviations and <a href="https://www.acquisition.gov/far-overhaul" rel="noopener">acquisition.gov</a> before relying on a result in a contract file.</p>
 ${runHtml}`;
@@ -2073,7 +2087,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
   border-left:3px solid var(--brass) !important;border-radius:var(--r-sm) !important;
   box-shadow:none !important;padding:18px 20px !important}
 .st-daily:hover{border-color:var(--brass-line) !important}
-.st-daily-eyebrow{color:var(--muted) !important;font-size:10px !important;letter-spacing:.13em !important;margin-bottom:7px !important}
+.st-daily-eyebrow{color:var(--muted) !important;font-size:12px !important;letter-spacing:.13em !important;margin-bottom:7px !important}
 .st-daily-num{font-family:var(--ui,inherit) !important;font-size:30px !important;font-weight:700 !important;
   color:var(--ink) !important;letter-spacing:-.02em !important;line-height:1.05 !important}
 .st-daily-what{color:var(--ink) !important;font-size:16px !important;font-weight:650 !important}
@@ -2082,7 +2096,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 .st-daily-stats > div:first-child{padding-left:0}
 .st-daily-stats > div:last-child{border-right:none;padding-right:0}
 .st-daily-stats b{display:block;font-size:17px;font-weight:700;color:var(--ink);line-height:1.15}
-.st-daily-stats span{display:block;font-size:10px;font-weight:600;letter-spacing:.09em;
+.st-daily-stats span{display:block;font-size:12px;font-weight:600;letter-spacing:.09em;
   text-transform:uppercase;color:var(--muted);margin-top:2px}
 .st-daily-sub{color:var(--muted) !important;font-size:var(--fs-base)!important;line-height:1.5 !important;
   max-width:66ch !important;margin-top:5px !important}
@@ -2128,7 +2142,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
   /* rows that were a narrow stack now run across the shell */
   .st-modes{grid-template-columns:repeat(auto-fit,minmax(260px,1fr)) !important}
   .st-topics{grid-template-columns:1fr !important;gap:0 !important}
-  .st-plates{grid-template-columns:repeat(3,1fr) !important}
+  .st-plates{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
   .st-foot-tools{display:flex !important;gap:18px !important;align-items:baseline !important}
   /* a card session keeps a reading measure, centred in the wider shell */
   .st-working .st-wrap{max-width:900px !important}
@@ -2241,7 +2255,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 .st-check-item.is-on{color:var(--ink)}
 .st-check-item.is-on .st-check-box{background:#33654a;border-color:#33654a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-4.9' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:11px;background-position:center;background-repeat:no-repeat}
 .st-check-core{color:var(--ink);font-weight:650}
-.st-check-tag{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-ink);border:1px solid rgba(var(--brass-rgb),.35);border-radius:2px;padding:0 4px;margin-left:5px;vertical-align:1px}
+.st-check-tag{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-ink);border:1px solid rgba(var(--brass-rgb),.35);border-radius:2px;padding:0 4px;margin-left:5px;vertical-align:1px}
 @media (max-width:640px){.st-check-item{font-size:var(--fs-base)}}
 .st-why{margin-top:13px;padding:9px 13px;border-left:2px solid rgba(var(--brass-rgb),.45);
   background:var(--off,#f7f6f2);border-radius:0 var(--r-sm) var(--r-sm) 0;
@@ -2265,7 +2279,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 .st-scenario{background:linear-gradient(158deg,var(--ink-from),var(--ink-mid) 70%);color:#dde9f6;border-left:3px solid var(--brass-bright);border-radius:var(--r-md);padding:16px 18px;font-size:var(--fs-lg);line-height:1.6}
 .st-scen-eyebrow{font-size:var(--fs-xs);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-bright);margin-bottom:8px}
 .st-panel-ask{margin-top:12px;background:#f6efdd;border:1px solid rgba(var(--brass-rgb),.3);border-left:3px solid var(--brass);border-radius:0 var(--r-md) var(--r-md) 0;padding:12px 15px;font-size:var(--fs-lg);line-height:1.55;color:#2a3140;font-weight:600}
-.st-ask-kicker{display:block;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-ink);margin-bottom:5px}
+.st-ask-kicker{display:block;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-ink);margin-bottom:5px}
 .st-script{margin-top:16px;background:linear-gradient(158deg,var(--ink-from),var(--ink-mid) 70%);border-left:3px solid var(--brass-bright);border-radius:0 var(--r-md) var(--r-md) 0;padding:16px 18px}
 .st-script-head{font-size:var(--fs-xs);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-bright);margin-bottom:8px}
 .st-script p{margin:0;font-size:var(--fs-lg);line-height:1.68;color:#dde9f6}
@@ -2277,8 +2291,8 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 .st-fact{border-left:3px solid rgba(var(--brass-bright-rgb),.9);padding:7px 0 7px 12px;margin:10px 0;font-size:var(--fs-md);line-height:1.55}
 .st-fact b{color:var(--ink)}
 .st-fact>div{color:#3d444d;margin-top:2px}
-.st-bait{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--bad-ink);background:var(--bad-bg);border-radius:var(--r-sm);padding:1px 6px;margin-left:6px}
-.st-gov{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ok-ink);background:var(--ok-bg);border-radius:var(--r-sm);padding:1px 6px;margin-left:6px}
+.st-bait{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--bad-ink);background:var(--bad-bg);border-radius:var(--r-sm);padding:1px 6px;margin-left:6px}
+.st-gov{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ok-ink);background:var(--ok-bg);border-radius:var(--r-sm);padding:1px 6px;margin-left:6px}
 .st-followup{margin:6px 0 0}
 .st-followup>span{font-size:var(--fs-xs);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
 .st-lad-boards{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:11px;border-top:1px solid var(--line2)}
@@ -2303,7 +2317,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 .st-my-list{margin-top:18px;display:flex;flex-direction:column;gap:10px}
 .st-my-item{padding:13px 15px;background:#fbfaf7;border:1px solid var(--line2);border-left:3px solid var(--brass);border-radius:0 var(--r-md) var(--r-md) 0}
 .st-my-item-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.st-my-tag{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-ink);background:#f6efdd;border-radius:var(--r-sm);padding:2px 7px}
+.st-my-tag{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-ink);background:#f6efdd;border-radius:var(--r-sm);padding:2px 7px}
 .st-my-subj{font-size:var(--fs-sm);color:var(--muted)}
 .st-my-q{font-size:var(--fs-lg);font-weight:700;color:var(--ink);line-height:1.45}
 .st-my-a{margin-top:5px;font-size:var(--fs-md);color:#2a3140;line-height:1.55;white-space:pre-wrap}
@@ -2391,7 +2405,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 .st-foot-tools{margin-top:24px;font-size:var(--fs-base);color:var(--muted)}
 .st-trackcard{position:relative}
 .st-trackcard-active{border-color:rgba(var(--brass-rgb),.55);box-shadow:0 16px 34px -18px rgba(var(--navy-rgb),.4)}
-.st-tc-continue{display:inline-block;margin-bottom:7px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-ink);background:#f6efdd;border:1px solid rgba(var(--brass-rgb),.4);border-radius:var(--r-pill);padding:2px 9px}
+.st-tc-continue{display:inline-block;margin-bottom:7px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-ink);background:#f6efdd;border:1px solid rgba(var(--brass-rgb),.4);border-radius:var(--r-pill);padding:2px 9px}
 .st-opts{display:flex;flex-direction:column;gap:8px;margin-top:18px}
 .st-opt{display:flex;align-items:baseline;gap:10px;text-align:left;background:var(--bg);border:1px solid var(--line-ctl);border-radius:var(--r-md);padding:11px 14px;font-size:var(--fs-lg);line-height:1.5;color:#2a3140;cursor:pointer;min-height:44px;transition:border-color .12s,transform .12s,box-shadow .12s}
 .st-opt:hover:not(:disabled){border-color:rgba(var(--brass-rgb),.5);transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(var(--navy-rgb),.3)}
@@ -2487,7 +2501,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 #study-app[data-mode="48cons"] .st-sim-feature::before,#study-app[data-mode="48cons"] .st-sim-feature::after{content:none}
 @media (hover:hover) and (pointer:fine){#study-app[data-mode="48cons"] .st-sim-feature:hover{border-color:rgba(var(--brass-rgb),.5);border-left-color:var(--brass);box-shadow:0 10px 24px -16px rgba(var(--navy-rgb),.45)}}
 #study-app[data-mode="48cons"] .st-sim-feature:focus-visible{outline:3px solid var(--brass)}
-#study-app[data-mode="48cons"] .st-sim-kick{font-size:10px;letter-spacing:.14em;color:var(--brass-ink);margin-bottom:5px}
+#study-app[data-mode="48cons"] .st-sim-kick{font-size:12px;letter-spacing:.14em;color:var(--brass-ink);margin-bottom:5px}
 #study-app[data-mode="48cons"] .st-sim-title{font-family:var(--serif);font-size:18px;line-height:1.2;color:var(--ink)}
 #study-app[data-mode="48cons"] .st-sim-desc{font-size:var(--fs-base);line-height:1.5;color:var(--muted);margin-top:5px;max-width:46ch}
 #study-app[data-mode="48cons"] .st-sim-chips{gap:10px}
@@ -2523,14 +2537,14 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 .st-plate::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--brass-deep),var(--brass-bright) 50%,var(--brass-deep))}
 .st-plate:hover{border-color:rgba(var(--brass-bright-rgb),.75);transform:translateY(-2px)}
 .st-plate:focus-visible{outline:3px solid rgba(var(--brass-bright-rgb),.55);outline-offset:2px}
-.st-plate-eyebrow{display:block;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--brass-bright);margin-bottom:11px}
+.st-plate-eyebrow{display:block;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--brass-bright);margin-bottom:11px}
 .st-plate b{display:block;font-family:var(--serif);font-size:20px;letter-spacing:var(--ls-snug);color:#f4f8fc;margin:11px 0 5px}
 .st-plate-sub{display:block;font-size:var(--fs-base);line-height:1.5;color:rgba(221,233,246,.72)}
 .st-plate-meta{display:block;margin-top:11px;padding-top:9px;border-top:1px solid rgba(var(--brass-bright-rgb),.22);font-size:var(--fs-sm);font-weight:700;color:var(--brass-bright);font-variant-numeric:tabular-nums}
 .st-plate-art{display:flex;gap:4px}
 .st-mini-tile{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-base);font-weight:800;color:#f4f8fc;background:rgba(244,248,252,.08);border:1px solid rgba(244,248,252,.25);border-radius:var(--r-sm)}
-.st-mini-hit{background:#6aaa64;border-color:#6aaa64;color:var(--ink-mid)}
-.st-mini-near{background:#c9b458;border-color:#c9b458;color:var(--ink-mid)}
+.st-mini-hit{background:#1e6b43;border-color:#1e6b43;color:#fff}
+.st-mini-near{background:#e9d9a8;border-color:#c8ad62;color:var(--ink)}
 .st-plate-art-ring{position:relative;width:46px;height:46px}
 .st-plate-art-ring svg{width:46px;height:46px}
 .st-plate-ring-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:var(--fs-base);font-weight:800;color:#f4f8fc;font-variant-numeric:tabular-nums}
@@ -2555,11 +2569,11 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
    in the word" was unreadable without normal color vision. The trio is now navy/brass/
    slate: blue-vs-yellow survives every red-green deficiency AND it's the brand axis, and
    the luminances ladder (L .04 / .57 / .18) so a pure-greyscale viewer reads the board. */
-.st-cb-c{background:#6aaa64;border-color:#6aaa64;color:var(--ink)}
-.st-cb-p{background:#c9b458;border-color:#c9b458;color:var(--ink)}
+.st-cb-c{background:#1e6b43;border-color:#1e6b43;color:#fff}
+.st-cb-p{background:#e9d9a8;border-color:#c8ad62;color:var(--ink)}
 .st-cb-a{background:#787c7e;border-color:#787c7e;color:#fff}
 .st-cb-cat{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 10px;font-family:var(--serif);font-size:17px;font-weight:600;color:var(--ink);text-align:center}
-.st-cb-cat span{font-family:'Inter',sans-serif;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:linear-gradient(158deg,var(--ink-from),var(--ink-mid));border-radius:var(--r-pill);padding:4px 10px}
+.st-cb-cat span{font-family:'Inter',sans-serif;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:linear-gradient(158deg,var(--ink-from),var(--ink-mid));border-radius:var(--r-pill);padding:4px 10px}
 .st-cb-prompt{text-align:center;font-size:var(--fs-base);color:var(--muted);margin:0 0 12px;line-height:1.5}
 .st-cb-prompt b{color:var(--ink);font-weight:700}
 .st-cb-legend{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:12px 0 2px}
@@ -2571,7 +2585,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
    on the board itself (.st-cb-row-spent), which is where the trade stays visible. */
 .st-cb-hints{margin:10px auto 2px;max-width:min(460px,100%);display:flex;flex-direction:column;gap:7px}
 .st-cb-hint{display:flex;flex-direction:column;gap:2px;padding:9px 12px;background:#f6efdd;border:1px solid rgba(var(--brass-rgb),.4);border-left:3px solid var(--brass);border-radius:0 var(--r-md) var(--r-md) 0}
-.st-cb-hint-k{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--brass-ink)}
+.st-cb-hint-k{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--brass-ink)}
 .st-cb-hint-v{font-size:var(--fs-md);line-height:1.5;color:var(--ink)}
 .st-cb-hintbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .st-cb-hintbtn{display:inline-flex;align-items:baseline;gap:7px}
@@ -2587,8 +2601,8 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 .st-cb-key{min-width:clamp(24px,7vw,40px);height:50px;padding:0 5px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-md);font-weight:700;color:var(--ink);background:var(--off,#f7f6f2);border:1px solid var(--line2);border-radius:var(--r-sm);cursor:pointer;transition:background .12s,color .12s,border-color .12s;text-transform:uppercase}
 .st-cb-key:active{transform:translateY(1px)}
 .st-cb-key-wide{min-width:clamp(44px,12vw,62px);font-size:var(--fs-xs)}
-.st-cb-key-c{background:#6aaa64;border-color:#6aaa64;color:var(--ink)}
-.st-cb-key-p{background:#c9b458;border-color:#c9b458;color:var(--ink)}
+.st-cb-key-c{background:#1e6b43;border-color:#1e6b43;color:#fff}
+.st-cb-key-p{background:#e9d9a8;border-color:#c8ad62;color:var(--ink)}
 .st-cb-key-a{background:#787c7e;border-color:#787c7e;color:#fff}
 .st-cb-result{text-align:center;padding:6px 4px}
 .st-cb-dial{width:74px;height:74px;margin:0 auto 6px;color:var(--brass)}
@@ -2675,7 +2689,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 .st-gv-rules b{color:var(--ink)}
 .st-gv-start{font-size:16px;padding:13px 24px}
 .st-gv-docket{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px dashed rgba(var(--brass-rgb),.35);padding-bottom:8px;margin-bottom:12px}
-.st-gv-stampline{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--bad-ink);border:1.5px solid rgba(179,38,30,.55);border-radius:var(--r-sm);padding:2px 7px;transform:rotate(1.6deg)}
+.st-gv-stampline{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--bad-ink);border:1.5px solid rgba(179,38,30,.55);border-radius:var(--r-sm);padding:2px 7px;transform:rotate(1.6deg)}
 .st-gv-card{background:linear-gradient(180deg,#fffdf7,#fbf7ec);border-color:rgba(var(--brass-rgb),.3)}
 .st-gv-card::before{background:linear-gradient(90deg,var(--brass-deep),#b8934a 50%,var(--brass-deep))}
 .st-gv-card-in{animation:st-gv-in .2s ease-out 1}
@@ -2713,7 +2727,7 @@ button.st-sim-feature:active{transform:scale(.985);transition-duration:.1s}
 .st-lad-ready{display:flex;align-items:center;gap:10px;max-width:440px;margin:16px 0 0}
 .st-lad-ready .st-bar{flex:1}
 .st-lad-ready-lab{flex:none;font-size:var(--fs-xs);font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.st-lad-q{margin:14px 0 0;border:1px solid var(--line2);border-radius:var(--r-md);overflow:hidden;background:var(--bg)}.st-lad-q-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--off);border-bottom:1px solid var(--line2);padding:6px 12px}.st-lad-q-src{font-size:var(--fs-xs);font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--brass-ink);text-decoration:none}.st-lad-q-src:hover{text-decoration:underline}.st-lad-q-dodtag{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);opacity:.55}.st-lad-q-body{margin:0;padding:12px 14px;font-size:var(--fs-lg);line-height:1.65;color:#3d444d}.st-lad-q-dod .st-lad-q-bar{background:rgba(var(--brass-rgb),.09)}.st-lad-quote-link{color:var(--brass-ink);font-weight:700;text-decoration:underline}
+.st-lad-q{margin:14px 0 0;border:1px solid var(--line2);border-radius:var(--r-md);overflow:hidden;background:var(--bg)}.st-lad-q-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--off);border-bottom:1px solid var(--line2);padding:6px 12px}.st-lad-q-src{font-size:var(--fs-xs);font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--brass-ink);text-decoration:none}.st-lad-q-src:hover{text-decoration:underline}.st-lad-q-dodtag{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);opacity:.55}.st-lad-q-body{margin:0;padding:12px 14px;font-size:var(--fs-lg);line-height:1.65;color:#3d444d}.st-lad-q-dod .st-lad-q-bar{background:rgba(var(--brass-rgb),.09)}.st-lad-quote-link{color:var(--brass-ink);font-weight:700;text-decoration:underline}
 .st-sum-miss{margin:16px 0 4px;padding-top:14px;border-top:1px solid var(--line2);text-align:left}.st-sum-miss-head{font-size:var(--fs-xs);font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink);opacity:.5;margin-bottom:9px}.st-sum-miss-item{font-size:var(--fs-md);line-height:1.5;color:var(--ink);padding:5px 0 5px 11px;border-left:2px solid var(--line2)}
 .st-lad-sink{margin-top:24px}
 .st-lad-head{font-size:var(--fs-xs);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-ink);margin-bottom:8px}
@@ -3260,25 +3274,22 @@ function renderStudyPage() {
   ];
 
 
-  const SEAL_SVG = '<svg class="lib-seal" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="st-seal-g" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#f2d89a"/><stop offset="48%" stop-color="#cda857"/><stop offset="100%" stop-color="#876514"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#st-seal-g)" stroke="#6f521a" stroke-width="1.5"/><circle cx="50" cy="50" r="42" fill="none" stroke="#6f521a" stroke-width="1" stroke-dasharray="1.2 2.6" opacity="0.55"/><circle cx="50" cy="50" r="22" fill="none" stroke="#16263f" stroke-width="2.4" opacity="0.9"/><g stroke="#16263f" stroke-width="3" stroke-linecap="round" opacity="0.9"><line x1="50" y1="33" x2="50" y2="41"/><line x1="50" y1="67" x2="50" y2="59"/><line x1="33" y1="50" x2="41" y2="50"/><line x1="67" y1="50" x2="59" y2="50"/></g><circle cx="50" cy="50" r="5.5" fill="#16263f" opacity="0.9"/></svg>';
 
   const body = `${STUDY_CSS}${lnavHtml(canonical)}
 <main id="main" tabindex="-1">
 <section class="lband lhero"><div class="lband-inner">
-${SEAL_SVG}
 <nav class="crumbs"><a href="/?home=1">AcqVault</a> › Study</nav>
-<div class="eyebrow">AcqVault · Study</div>
-<h1>Know it cold</h1>
-<p class="lede">Two courses drawn from the AcqVault Field Guides — ${counts ? counts.advanced : 44} lessons, each ending in a knowledge check — plus threshold sprints, board-style scenarios and the Source Selection Simulator, run against the DoD Source Selection Procedures. Every debrief links straight to the governing RFO or R-DFARS text, one click away. Spaced repetition decides what you see; you decide how honest your self-grade is.</p>
-<div class="stats"><span class="stat"><b>${counts ? counts.advanced : 44}</b> lessons · <b>${counts ? counts.questions : 400}+</b> questions</span><span class="stat">A daily word · a 90-second round</span><span class="stat">Free · no account</span><span class="stat">Progress stays on your device</span><span class="stat">Works offline</span></div>
+<h1>Study</h1>
+<p class="lede">Two courses built from the AcqVault Field Guides, plus board and source-selection simulators. Every answer cites the governing RFO or R-DFARS text.</p>
+<p class="hero-facts">${counts ? counts.advanced : 44} lessons · ${counts ? counts.questions : 400}+ questions · Free, no account · Progress stays on your device · Works offline</p>
 </div></section>
-<section class="lband lband--room"><div class="st-guilloche" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><g fill="none" stroke="#0f2540" stroke-width="0.6"><circle cx="300" cy="300" r="150"/><circle cx="300" cy="300" r="120"/><circle cx="300" cy="300" r="90"/><circle cx="300" cy="300" r="60"/></g></svg></div><div class="st-wrap">
+<section class="lband lband--room"><div class="st-wrap">
 <div id="study-app"${DECK_ATTRS}><noscript><p>AcqVault Study is an interactive study tool and needs JavaScript. The same material lives in the <a href="/library">Field Guides</a>.</p></noscript><p class="st-sub">Loading the deck…</p></div>
 </div></section>
 </main>
 <footer class="lband lband--foot"><div class="lband-inner">
 <p class="lfoot-note"><strong>How it works:</strong> work a course lesson by lesson — read the block, then answer its knowledge check. In Review you answer before you reveal, out loud when you can, then grade yourself honestly. Missed cards return sooner; mastered ones stretch out. Every debrief cites where the rule lives and links to the full RFO/R-DFARS text on this site. Your progress lives only in this browser; use Export to move or back it up. Built from <a href="/library">Field Guide Vols. 1 &amp; 2</a>.</p>
-<p class="lfoot-legal">AcqVault is an <strong>unofficial research aid</strong> — not legal advice and not an official source. Verify anything you'll rely on against the signed DoD class deviations and the official text at <a href="https://www.acquisition.gov/far-overhaul" rel="noopener">acquisition.gov</a>.</p>
+${siteFooter()}
 </div></footer>
 <script defer src="/assets/study.js?v=${STUDY_V}"></script>`;
 
@@ -3310,19 +3321,19 @@ function render48ConsPage() {
 <section class="lband lhero lhero--cons lband--rail"><div class="lband-inner">
 <img class="cons-patch" src="/assets/48cons-patch.png?v=3" alt="48th Contracting Squadron emblem" width="182" height="186" decoding="async">
 <nav class="crumbs"><a href="/?home=1">AcqVault</a> &rsaquo; <a href="/study">Study</a> &rsaquo; Warrant board prep</nav>
-<div class="eyebrow">AcqVault &middot; 48 CONS</div>
 <h1>Hold the ceiling</h1>
 <p class="lede">Warrant board preparation for the 48th Contracting Squadron. The Warrant Ladder scopes your prep to the warrant you&rsquo;re testing for &mdash; SAT through unlimited &mdash; and every card carries the governing rule in its own words, with the DoD deviation where one applies.</p>
 <div class="stats"><span class="stat"><b>206</b> cards &middot; <b>47</b> board sims</span><span class="stat">Rebuilt when the rulebook moves</span><span class="stat">Progress stays on your device</span></div>
 </div></section>
-<section class="lband lband--room"><div class="st-guilloche" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><g fill="none" stroke="#0f2540" stroke-width="0.6"><circle cx="300" cy="300" r="150"/><circle cx="300" cy="300" r="120"/><circle cx="300" cy="300" r="90"/><circle cx="300" cy="300" r="60"/></g></svg></div><div class="st-wrap">
+<section class="lband lband--room"><div class="st-wrap">
 <div id="study-app" data-mode="48cons"${DECK_ATTRS}><noscript><p>This page is an interactive study tool and needs JavaScript. The same material lives in the <a href="/library">Field Guides</a>.</p></noscript><p class="st-sub">Loading the deck&hellip;</p></div>
 </div></section>
 </main>
 <footer class="lband lband--foot lband--rail"><div class="lband-inner">
 <p class="lfoot-note"><strong>How it works:</strong> answer before you reveal &mdash; out loud when you can &mdash; then grade yourself honestly. Cards you miss come back sooner and mastered ones stretch out, so each level hands you what is due rather than a fresh shuffle. Every debrief cites where the rule lives and links to the full RFO/R-DFARS text on this site.</p>
 <p class="lfoot-note"><strong>What stays on your device:</strong> your progress, your board-sim notes and anything you type into the introduction builder live only in this browser and are never uploaded &mdash; they leave this device only in a file you ask for. A board-sim recording is not stored at all &mdash; it stays in the tab and is gone the moment you leave the sim.</p>
-<p class="lfoot-legal">AcqVault is an <strong>unofficial research aid</strong> &mdash; not legal advice and not an official source, and nothing here is squadron policy. Verify anything you&rsquo;ll rely on against the signed DoD class deviations and the official text at <a href="https://www.acquisition.gov/far-overhaul" rel="noopener">acquisition.gov</a>.</p>
+<p class="lfoot-note">Nothing here is squadron policy.</p>
+${siteFooter()}
 </div></footer>
 <script defer src="/assets/study.js?v=${STUDY_V}"></script>`;
 
@@ -4033,10 +4044,10 @@ ${CHROME_CSS(22, 34)}
 .ss-pill-o{background:#eaf0f6;color:#1c3557}
 .ss-pill-g{background:var(--ok-bg);color:var(--ok-ink)}
 .ss-pill-p{background:#e7e2f0;color:#3b0764}
-.ss-pill-y{background:#faf3e0;color:#8a6d2e}
+.ss-pill-y{background:#faf3e0;color:#6f521a}
 .ss-pill-m{background:var(--bad-bg);color:var(--bad-ink)}
 .ss-startnote{display:flex;gap:10px;align-items:flex-start;background:#faf3e0;border:1px solid rgba(var(--brass-rgb),.32);border-radius:var(--r-md);padding:11px 14px;margin:12px 0 4px;font-size:var(--fs-base);color:#6f5416;line-height:1.5}
-.ss-startnote-ic{flex:none;width:19px;height:19px;border-radius:50%;background:#8a6d2e;color:#fff;font-size:var(--fs-sm);font-weight:800;font-style:italic;display:flex;align-items:center;justify-content:center;line-height:1}
+.ss-startnote-ic{flex:none;width:19px;height:19px;border-radius:50%;background:#6f521a;color:#fff;font-size:var(--fs-sm);font-weight:800;font-style:italic;display:flex;align-items:center;justify-content:center;line-height:1}
 .ss-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
 .ss-btn{border:none;border-radius:var(--r-md);padding:12px 20px;font-size:var(--fs-lg);font-weight:700;cursor:pointer;min-height:46px;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .ss-btn svg{width:14px;height:14px;flex:none}
@@ -4049,7 +4060,7 @@ ${CHROME_CSS(22, 34)}
 .ss-resume{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#f6efdd;border:1px solid rgba(var(--brass-rgb),.3);border-radius:var(--r-md);padding:13px 16px;margin-bottom:16px}
 .ss-resume p{margin:0;font-size:var(--fs-md);color:var(--brass-ink);font-weight:600}
 .ss-m-low{color:var(--ok-ink)}
-.ss-m-mod{color:#8a6d2e}
+.ss-m-mod{color:#6f521a}
 .ss-m-high{color:var(--bad-ink)}
 .ss-prog{height:6px;background:#ece8dd;border-radius:var(--r-pill);overflow:hidden}
 .ss-prog span{display:block;height:100%;background:linear-gradient(90deg,var(--brass-deep),#b8934a);border-radius:var(--r-pill);transition:width .35s ease}
@@ -4070,7 +4081,7 @@ ${CHROME_CSS(22, 34)}
 .ss-opt.picked-wrong{border-color:rgba(179,38,30,.5);box-shadow:0 0 0 1px rgba(179,38,30,.35);background:#fdf6f5}
 .ss-opt.picked-warn{border-color:rgba(var(--brass-rgb),.5);box-shadow:0 0 0 1px rgba(var(--brass-rgb),.32);background:#fdf9ee}
 .ss-opt-mark{margin-left:auto;flex:none;font-size:var(--fs-sm);font-weight:800;align-self:center;white-space:nowrap}
-.ss-opt-mark.ok{color:var(--ok-ink)}.ss-opt-mark.no{color:var(--bad-ink)}.ss-opt-mark.warn{color:#8a6d2e}
+.ss-opt-mark.ok{color:var(--ok-ink)}.ss-opt-mark.no{color:var(--bad-ink)}.ss-opt-mark.warn{color:#6f521a}
 .ss-fb{border-radius:var(--r-md);padding:15px 16px;margin-top:18px;font-size:var(--fs-lg);line-height:1.58}
 .ss-fb-good{background:var(--ok-bg);color:#134d2e;border:1px solid rgba(30,107,67,.3)}
 .ss-fb-bad{background:var(--bad-bg);color:#7c2620;border:1px solid rgba(179,38,30,.3)}
@@ -4095,8 +4106,8 @@ ${CHROME_CSS(22, 34)}
 .ss-log-cap{font-size:var(--fs-xs);font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:12px 16px 8px}
 .ss-log-row{display:grid;grid-template-columns:22px 1fr auto;gap:11px;align-items:baseline;padding:10px 16px;border-top:1px solid var(--line2);font-size:var(--fs-md);line-height:1.45}
 .ss-log-mark{font-weight:800;font-size:var(--fs-base)}
-.ss-log-ok .ss-log-mark{color:var(--ok-ink)}.ss-log-bad .ss-log-mark{color:var(--bad-ink)}.ss-log-warn .ss-log-mark{color:#8a6d2e}
-.ss-log-warn .ss-log-risk{color:#8a6d2e}
+.ss-log-ok .ss-log-mark{color:var(--ok-ink)}.ss-log-bad .ss-log-mark{color:var(--bad-ink)}.ss-log-warn .ss-log-mark{color:#6f521a}
+.ss-log-warn .ss-log-risk{color:#6f521a}
 .ss-log-txt{color:#2a3140}
 .ss-log-txt b{color:var(--ink)}
 .ss-log-risk{font-size:var(--fs-sm);font-weight:800;color:var(--bad-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -4109,10 +4120,10 @@ ${CHROME_CSS(22, 34)}
 .ss-modal-close:hover{background:rgba(255,255,255,.28)}
 .ss-doc{padding:20px 24px 24px}
 @media(max-width:560px){.ss-doc{padding:18px 16px 20px}}
-.ss-train{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a6d2e;background:#faf3e0;border:1px dashed rgba(var(--brass-rgb),.5);border-radius:var(--r-sm);padding:4px 10px;margin-bottom:15px}
+.ss-train{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6f521a;background:#faf3e0;border:1px dashed rgba(var(--brass-rgb),.5);border-radius:var(--r-sm);padding:4px 10px;margin-bottom:15px}
 .ss-tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 14px}
 .ss-tscroll .dod-table{margin:0}
-.cui-banner{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:#8a6d2e;background:#f7efd9;border:1px solid rgba(var(--brass-rgb),.35);border-radius:var(--r-sm);padding:6px 10px;margin-bottom:16px}
+.cui-banner{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:#6f521a;background:#f7efd9;border:1px solid rgba(var(--brass-rgb),.35);border-radius:var(--r-sm);padding:6px 10px;margin-bottom:16px}
 .dod-header{text-align:center;border-bottom:2px solid #16263f;padding-bottom:11px;margin-bottom:15px}
 .dod-header h3{font-family:var(--serif);font-size:18px;color:#16263f;margin:0;line-height:1.2}
 .dod-header h4{font-size:var(--fs-sm);font-weight:600;color:var(--muted);margin:5px 0 0}
@@ -4129,25 +4140,22 @@ ${CHROME_CSS(22, 34)}
 </style>`;
 
 
-  const SEAL = '<svg class="lib-seal" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="ss-seal-g" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#f2d89a"/><stop offset="48%" stop-color="#cda857"/><stop offset="100%" stop-color="#876514"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#ss-seal-g)" stroke="#6f521a" stroke-width="1.5"/><circle cx="50" cy="50" r="42" fill="none" stroke="#6f521a" stroke-width="1" stroke-dasharray="1.2 2.6" opacity="0.55"/><circle cx="50" cy="50" r="22" fill="none" stroke="#16263f" stroke-width="2.4" opacity="0.9"/><g stroke="#16263f" stroke-width="3" stroke-linecap="round" opacity="0.9"><line x1="50" y1="33" x2="50" y2="41"/><line x1="50" y1="67" x2="50" y2="59"/><line x1="33" y1="50" x2="41" y2="50"/><line x1="67" y1="50" x2="59" y2="50"/></g><circle cx="50" cy="50" r="5.5" fill="#16263f" opacity="0.9"/></svg>';
 
   const body = `${SRCSEL_CSS}${lnavHtml(canonical)}
 <main id="main" tabindex="-1">
 <section class="lband lhero"><div class="lband-inner">
-${SEAL}
 <nav class="crumbs"><a href="/?home=1">AcqVault</a> › <a href="/study">Study</a> › Source Selection</nav>
-<div class="eyebrow">AcqVault · Simulator</div>
 <h1>Run a source selection</h1>
-<p class="lede">Sit in the Source Selection Authority's chair and work a full best-value tradeoff — from acquisition planning to the signed decision. Every call carries a protest-risk cost, and every call links straight to the governing DoD Source Selection Procedures on this site.</p>
+<p class="lede">Sit in the Source Selection Authority's chair and work a full best-value tradeoff, from acquisition planning to the signed decision. Every call carries a protest-risk cost, and every call links straight to the governing DoD Source Selection Procedures on this site.</p>
 <div class="stats"><span class="stat">9 decisions</span><span class="stat">One $250M source selection</span><span class="stat">Every rule cited to the SSP</span><span class="stat">Free · no account</span><span class="stat">Untimed</span></div>
 </div></section>
-<section class="lband lband--room"><div class="st-guilloche" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><g fill="none" stroke="var(--ink-mid)" stroke-width="0.6"><circle cx="300" cy="300" r="150"/><circle cx="300" cy="300" r="120"/><circle cx="300" cy="300" r="90"/><circle cx="300" cy="300" r="60"/></g></svg></div><div class="ss-wrap">
+<section class="lband lband--room"><div class="ss-wrap">
 <div id="ssim-app"><noscript><p class="ss-sub">The source-selection simulator is interactive and needs JavaScript. The procedures it drills are all searchable in the <a href="/ssp">DoD Source Selection Procedures</a>.</p></noscript><p class="ss-sub">Loading the simulator…</p></div>
 </div></section>
 </main>
 <footer class="lband lband--foot"><div class="lband-inner">
-<p class="lfoot-note"><strong>How it works:</strong> read the record for each phase, make the call the Source Selection Authority would make, then check it against the governing rule. Wrong calls add to a running protest-risk score that decides whether your award survives a GAO protest. The scenario is fictional; the procedures and citations are real. Adapted from a colleague's warrant-prep exercise and rebuilt on the current DoD Source Selection Procedures.</p>
-<p class="lfoot-legal">AcqVault is an <strong>unofficial research aid</strong> — not legal advice and not an official source. Verify anything you'll rely on against the <a href="/ssp">DoD Source Selection Procedures</a> and the official text at <a href="https://www.acquisition.gov/far-overhaul" rel="noopener">acquisition.gov</a>.</p>
+<p class="lfoot-note"><strong>How it works:</strong> read the record for each phase, make the call the Source Selection Authority would make, then check it against the governing rule. Wrong calls add to a running protest-risk score that decides whether your award survives a GAO protest. Adapted from a colleague's warrant-prep exercise and rebuilt on the current DoD Source Selection Procedures.</p>
+${siteFooter('ssp')}
 </div></footer>
 <script defer src="/assets/source-selection.js?v=${assetV('source-selection.js', 5)}"></script>`;
 
@@ -4156,9 +4164,9 @@ ${SEAL}
 
 const RFO_FAQ = [
   ['Is the Revolutionary FAR Overhaul the same as the FAR?',
-   'Yes — it is the Federal Acquisition Regulation, overhauled. Under Executive Order 14275, "Restoring Common Sense to Federal Procurement," agencies use the revised FAR text published on the Revolutionary FAR Overhaul web page in lieu of the text codified at 48 CFR.'],
+   'Yes. It is the Federal Acquisition Regulation, overhauled. Under Executive Order 14275, "Restoring Common Sense to Federal Procurement," agencies use the revised FAR text published on the Revolutionary FAR Overhaul web page in lieu of the text codified at 48 CFR.'],
   ['What is R-DFARS?',
-   'R-DFARS refers to the DoD class deviations that implement the FAR overhaul for the Department of Defense — the deviation-based replacement for the legacy DFARS material. There is one per deviated part; see the R-DFARS Deviations Index for each one’s effective date and DARS tracking number.'],
+   'R-DFARS refers to the DoD class deviations that implement the FAR overhaul for the Department of Defense: the deviation-based replacement for the legacy DFARS material. There is one per deviated part; see the R-DFARS Deviations Index for each one’s effective date and DARS tracking number.'],
   ['When did the FAR overhaul take effect?',
    'For DoD, the class deviations took effect on February 1, February 17, and March 16, 2026, depending on the FAR part. DPCAP has since revised many of them, each revision effective on issue. Each signed deviation lists its own effective date.'],
   ['Where is the official Revolutionary FAR Overhaul text?',
@@ -4184,18 +4192,16 @@ function renderExplainerPage() {
 
   const hero = `<section class="lband lhero" aria-label="Overview"><div class="lband-inner">
 <nav class="crumbs"><a href="/?home=1">AcqVault</a> › What is the RFO?</nav>
-<div class="eyebrow">AcqVault · Explainer</div>
 <h1>What is the Revolutionary FAR&nbsp;Overhaul?</h1>
 <p class="lede">A plain-English read on the overhaul: the order behind it, how DoD puts it into effect, and when it started binding.</p>
 <div class="stats"><span class="stat">E.O. <b>14275</b></span><span class="stat"><b>${loadDeviations().length}</b> class deviations</span><span class="stat">Effective from Feb 2026</span></div>
-${HUB_SEAL}
 </div></section>`;
   const body = `<p class="lede lede--hub">The <strong>Revolutionary FAR Overhaul (RFO)</strong> is a restructuring of the Federal Acquisition Regulation directed by <strong>Executive Order 14275</strong>, "Restoring Common Sense to Federal Procurement." Agencies use the overhauled FAR text — published on the government’s Revolutionary FAR Overhaul web page — <em>in lieu of</em> the text codified at 48 CFR.</p>
 <section class="sec"><h2>How the Department of Defense implements it</h2>
 <p>DoD puts the overhaul into effect through signed <strong>class deviations</strong> — the materials AcqVault indexes as <strong>R-DFARS</strong>. There are <strong>${loadDeviations().length} deviations</strong>, each with its own effective date and DARS tracking number. See the <a href="/deviations">R-DFARS Deviations Index</a> for the full list, or <a href="/r-dfars">browse R-DFARS by part</a>.</p></section>
 <section class="sec"><h2>When it took effect</h2>
 <p>For DoD, the class deviations became effective on <strong>February 1</strong>, <strong>February 17</strong>, and <strong>March 16, 2026</strong>, depending on the FAR part.</p></section>
-<section class="sec"><h2>Where to read it — and search it</h2>
+<section class="sec"><h2>Where to read and search it</h2>
 <p>The authoritative sources are the signed DoD class deviations and the official text at <a href="https://www.acquisition.gov/far-overhaul" rel="noopener">acquisition.gov/far-overhaul</a>. AcqVault makes the <a href="/rfo">Revolutionary FAR Overhaul</a>, R-DFARS deviations, the <a href="/far-companion">FAR Companion</a>, and DAF guidance full-text searchable — <a href="/?home=1">start a search</a>.</p></section>
 <h2 style="margin-top:32px">Frequently asked questions</h2>
 ${faqHtml}`;
@@ -4229,7 +4235,7 @@ ${body}
 // 404s (unknown routes); this covers bad source/part params inside the hub/page
 // functions. If you edit one, hand-copy the change to the other.
 function renderNotFoundPage() {
-  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">\n<title>Page not found — AcqVault</title>\n<meta name=\"robots\" content=\"noindex\">\n<link rel=\"icon\" href=\"/assets/favicon-vault.svg\" type=\"image/svg+xml\">\n<style>\n@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:swap;src:url(/assets/fonts/source-serif4-latin.woff2) format('woff2');}\n*{box-sizing:border-box;margin:0;padding:0;}\nbody{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;\n  background:radial-gradient(120% 140% at 12% 8%,#1b436b 0%,#123253 42%,#0a1c33 100%);\n  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:#eaf1fb;}\n.card{max-width:520px;width:100%;text-align:center;padding:48px 32px;}\n.dial{width:88px;height:88px;margin:0 auto 28px;filter:drop-shadow(0 12px 28px rgba(0,0,0,.4));}\n.eyebrow{font-size:13px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#e4c477;margin-bottom:14px;}\nh1{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:clamp(30px,6vw,42px);line-height:1.05;letter-spacing:-.015em;color:#fff;margin-bottom:14px;}\np{font-size:16px;line-height:1.55;color:rgba(230,238,248,.82);margin-bottom:28px;}\n.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}\n.btn{display:inline-block;font-size:14.5px;font-weight:700;text-decoration:none;padding:11px 22px;border-radius:999px;transition:transform .15s,background .15s;}\n.btn:hover{transform:translateY(-1px);}\n.btn-brass{background:#e4c477;color:#0a1c33;}\n.btn-brass:hover{background:#f0d79a;}\n.btn-ghost{color:#eaf1fb;border:1px solid rgba(255,255,255,.22);}\n.btn-ghost:hover{background:rgba(255,255,255,.07);}\n.links{margin-top:26px;font-size:14px;color:rgba(230,238,248,.6);}\n.links a{color:#e4c477;text-decoration:none;margin:0 8px;}\n.links a:hover{text-decoration:underline;}\na:focus-visible,.btn:focus-visible{outline:2px solid #e4c477;outline-offset:3px;}\n</style>\n</head>\n<body>\n<main class=\"card\">\n  <svg class=\"dial\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"20\" fill=\"#0f2540\" stroke=\"#6f521a\" stroke-width=\"1\"/><rect x=\"11\" y=\"11\" width=\"78\" height=\"78\" rx=\"14\" fill=\"none\" stroke=\"#87651c\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"50\" r=\"24\" fill=\"none\" stroke=\"#e4c477\" stroke-width=\"3.5\"/><g stroke=\"#e4c477\" stroke-width=\"4\" stroke-linecap=\"round\"><line x1=\"50\" y1=\"29\" x2=\"50\" y2=\"39\"/><line x1=\"50\" y1=\"71\" x2=\"50\" y2=\"61\"/><line x1=\"29\" y1=\"50\" x2=\"39\" y2=\"50\"/><line x1=\"71\" y1=\"50\" x2=\"61\" y2=\"50\"/></g><circle cx=\"50\" cy=\"50\" r=\"6\" fill=\"#e4c477\"/></svg>\n  <div class=\"eyebrow\">404 · Not found</div>\n  <h1>This one isn&rsquo;t in the vault.</h1>\n  <p>The page you&rsquo;re after doesn&rsquo;t exist — it may have moved when the rulebook did. Search the full text instead, or start from the front door.</p>\n  <div class=\"actions\">\n    <a class=\"btn btn-brass\" href=\"/?q=\">Search the rulebook</a>\n    <a class=\"btn btn-ghost\" href=\"/?home=1\">Go home</a>\n  </div>\n  <div class=\"links\">\n    <a href=\"/rfo\">RFO</a>·<a href=\"/r-dfars\">R-DFARS</a>·<a href=\"/library\">Library</a>·<a href=\"/study\">Study</a>\n  </div>\n</main>\n</body>\n</html>\n";
+  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">\n<title>Page not found | AcqVault</title>\n<meta name=\"robots\" content=\"noindex\">\n<link rel=\"icon\" href=\"/assets/favicon-vault.svg\" type=\"image/svg+xml\">\n<style>\n@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:swap;src:url(/assets/fonts/source-serif4-latin.woff2) format('woff2');}\n@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/inter-latin.woff2) format('woff2');}\n*{box-sizing:border-box;margin:0;padding:0;}\nbody{min-height:100vh;background:#f3f1ec;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:#13151b;line-height:1.55;}\n.bar{max-width:1100px;margin:16px auto 0;padding:10px 16px;background:#fff;border:1px solid #e2ddd2;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;}\n.brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:#13151b;text-decoration:none;}\n.brand svg{width:26px;height:26px;display:block;}\n.nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;}\n.nav a{color:#2b2e35;text-decoration:none;font-weight:500;}\n.nav a:hover{color:#1f3a5c;text-decoration:underline;}\nmain{max-width:1100px;margin:16px auto;padding:48px 24px;background:#fff;border:1px solid #e2ddd2;border-radius:12px;}\n.inner{max-width:640px;}\nh1{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:40px;line-height:46px;margin-bottom:10px;}\np{font-size:16px;color:#2b2e35;margin-bottom:22px;}\nform{display:flex;gap:8px;max-width:560px;margin-bottom:22px;}\ninput{flex:1;min-width:0;height:44px;padding:0 14px;font:inherit;font-size:16px;border:1px solid #cfc8ba;border-radius:6px;background:#fff;color:#13151b;}\nbutton{height:44px;padding:0 18px;font:inherit;font-size:14px;font-weight:600;color:#fff;background:#1f3a5c;border:1px solid #1f3a5c;border-radius:6px;cursor:pointer;}\nbutton:hover{background:#172e4a;}\n.links{font-size:14px;color:#4f4e57;}\n.links a{color:#6f521a;}\nfooter{max-width:1100px;margin:0 auto 24px;padding:0 24px;font-size:13px;color:#4f4e57;}\na:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #1f3a5c;outline-offset:2px;}\n@media(max-width:600px){.nav{display:none;}h1{font-size:30px;line-height:36px;}main{margin:12px 0;border-radius:0;border-left:0;border-right:0;padding:32px 16px;}}\n</style>\n</head>\n<body>\n<header class=\"bar\">\n  <a class=\"brand\" href=\"/?home=1\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"88\" height=\"88\" rx=\"16\" fill=\"#0f2540\"/><circle cx=\"50\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"#e4c477\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"50\" r=\"5.5\" fill=\"#e4c477\"/></svg>AcqVault</a>\n  <nav class=\"nav\" aria-label=\"Sections\"><a href=\"/library\">Library</a><a href=\"/study\">Study</a><a href=\"/source-selection\">Source Selection</a><a href=\"/deviations\">Deviations</a><a href=\"/changes\">Changes</a></nav>\n</header>\n<main><div class=\"inner\">\n  <h1>Page not found</h1>\n  <p>The address may be out of date. Search the regulations or go to the Library.</p>\n  <form action=\"/\" method=\"get\" role=\"search\"><input type=\"search\" name=\"q\" aria-label=\"Search the regulations\" placeholder=\"Search the RFO, R-DFARS and other sources\"><button type=\"submit\">Search</button></form>\n  <p class=\"links\"><a href=\"/rfo\">RFO</a> \u00b7 <a href=\"/r-dfars\">R-DFARS</a> \u00b7 <a href=\"/library\">Library</a> \u00b7 <a href=\"/study\">Study</a></p>\n</div></main>\n<footer>AcqVault is an unofficial research aid, not an official source. Verify against the official text at acquisition.gov.</footer>\n</body>\n</html>\n";
 }
 
 module.exports = { SOURCES, SOURCE_KEYS, partLabel, displayPartForSource, partWord, regOrderKey, renderPartPage, renderHubPage, renderDeviationsPage, renderExplainerPage, renderLibraryPage, renderChangesPage, renderStudyPage, renderSourceSelectionPage, render48ConsPage, renderSlipPage, renderSitemap, renderNotFoundPage, SITE };

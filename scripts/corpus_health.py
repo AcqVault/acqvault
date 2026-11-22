@@ -17,6 +17,8 @@ production at least once:
   PDF line breaks ..... r-dfars 43% / FC 57% of breaks fell mid-sentence
   memo coverage ....... 6 R-DFARS parts were downloaded but never ingested
   [Reserved] swallow .. 45 Part 52 group headers held a child's clause (2026-07-19)
+  merged footers ...... 113 FC paragraphs opened "19 Federal Acquisition Regulation…" (2026-11-20)
+  split sentences ..... 463 paragraphs continued the previous one's sentence (2026-11-20)
 """
 import json
 import re
@@ -289,6 +291,35 @@ def main():
     check("no page furniture", not furn,
           f"{len(furn)} doc(s) contain running headers/page numbers: {furn[:3]}",
           "scripts/strip_page_furniture.py")
+
+    # ── page number + running title merged INTO a paragraph ───────────────────
+    # The exact-line check above never saw these: the footer was glued onto real text.
+    # FC 8.104 read "19 Federal Acquisition Regulation (FAR) Companion If there is not…"
+    # live; 113 FC footers sat inside paragraphs (2026-11-20).
+    from repair_pdf_artifacts import footer_hits, split_pairs, bare
+    merged = [d["id"] for d in docs for _ in footer_hits(d)]
+    check("no page furniture merged into paragraphs", not merged,
+          f"{len(merged)} paragraph(s) carry a page number + running title, e.g. in {merged[:3]}",
+          "scripts/repair_pdf_artifacts.py --apply")
+
+    # ── a sentence split across two rendered paragraphs ───────────────────────
+    # "…separate from “best-in-class”" / "(BICs) contracts" (FC 8.104), "…The OUSW(C)" /
+    # "P/B is responsible" (FMR 3, 2.1.2), "…ensure appropriate" / "Government personnel"
+    # (SSP A.5.1): 463 such breaks shipped across FC/FMR/SSP/R-DFARS/PGI. Blank lines are
+    # not rendered, so the pair spans them. AFI/CM/compass are exempt (LAYOUT_CONTRACT 1a).
+    # SPLIT_OK: (doc id, start of the second paragraph) for breaks the SOURCE makes — these
+    # three are separate <p class="ListL3"> elements in acquisition.gov's RFO HTML.
+    SPLIT_OK = {("386efbc24b27ec1d", "(i) the published prime rate"),
+                ("f329c58a5a69e2ac", "(i) the Contracting Officer and"),
+                ("f329c58a5a69e2ac", "(i) within 20 working days")}
+    splits = []
+    for d in live:
+        lines = (d.get("content") or "").split("\n")
+        splits += [(d["id"], bare(lines[j])[:60]) for _i, j in split_pairs(d)
+                   if not any(d["id"] == k and bare(lines[j]).startswith(p) for k, p in SPLIT_OK)]
+    check("no paragraph split mid-sentence", not splits,
+          f"{len(splits)} paragraph(s) continue the previous one's sentence, e.g. {splits[:3]}",
+          "scripts/repair_pdf_artifacts.py --apply  (rfo: fix parse_rfo_html.py, or add to SPLIT_OK if upstream splits it)")
 
     # ── swallowed PGI attachments ─────────────────────────────────────────────
     # The PGI is a source in its own right now, so its own headings are expected in

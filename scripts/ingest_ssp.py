@@ -460,6 +460,14 @@ def main():
     assert not missing_caps, 'expected table caption(s) never matched: %s' % sorted(missing_caps)
     assert not extra_caps, 'unexpected line matched as a table caption: %s' % sorted(extra_caps)
 
+    # Page breaks leave a blank line mid-sentence ("…ensure appropriate" / "Government
+    # personnel attend…", A.5.1) and sub-bullets arrive inline as a literal "o". The shared
+    # repair rejoins the one and splits the other into "○ " lines, asserting words unchanged.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from repair_pdf_artifacts import clean
+    for d in docs:
+        d['content'] = clean(d)[0]
+
     print('SSP ingest — %d docs' % len(docs))
     print('  table captions recognized: %s' % ', '.join(sorted(CAPTIONS_SEEN)))
     print('  furniture lines dropped: %d' % len(dropped))

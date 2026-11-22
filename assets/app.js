@@ -289,7 +289,7 @@ function showUpdateToast(reg) {
   t.id = 'update-toast'; t.className = 'update-toast'; t.setAttribute('role', 'status');
   t.innerHTML = '<span>A new version of AcqVault is ready.</span>'
     + '<button type="button" class="ut-refresh">Refresh</button>'
-    + '<button type="button" class="ut-close" aria-label="Dismiss">✕</button>';
+    + '<button type="button" class="ut-close" aria-label="Dismiss"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
   t.querySelector('.ut-refresh').addEventListener('click', function () {
     acqUserUpdate = true;
     if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -2082,7 +2082,7 @@ function buildReaderHTML(hits, source, partNum, partLabel, docCount, pairIdx) {
         <button type="button" class="br-part-search-step" id="br-part-search-prev" aria-label="Previous match">↑</button>
         <button type="button" class="br-part-search-step" id="br-part-search-next" aria-label="Next match">↓</button>
       </span>
-      <button type="button" class="br-part-search-clear" id="br-part-search-clear" aria-label="Clear part search">✕</button>
+      <button type="button" class="br-part-search-clear" id="br-part-search-clear" aria-label="Clear part search"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     ${tocHTML}
     ${sectionsHTML}
