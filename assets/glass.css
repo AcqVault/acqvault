@@ -159,8 +159,8 @@ html .lnav-menu{display:none;}
 /* Inside a course or simulator the task bar (.rz-bar, sticky at top:0) owns the
    top edge: the site nav scrolls away instead of covering progress and Back. */
 html body:has(.rz-bar) .lnav{position:relative;top:auto;}
-/* Under 1024 the six links no longer fit: they move into a menu, like home. */
-@media (max-width:1023px){
+/* Under 1280 the links (plus the wider brand) no longer fit: they move into a menu, like home. */
+@media (max-width:1279px){
   html .lnav-inner{grid-template-columns:1fr auto auto;gap:8px;}
   html .lnav .hdr-links{display:none;}
   html .lnav-menu{display:block;position:static;order:3;}
@@ -762,12 +762,6 @@ html .st-cb-hbar span.st-cb-hbar-me{color:#1a1408;}
 /* 48 CONS ladder card: the "DoD deviation" tag was a flat #787878 (3.9:1 on paper) */
 html .st-lad-q-dodtag{color:var(--muted);opacity:1;}
 
-/* Nav, 1024–1179: the right group keeps its full width (Saved count included), so the
-   middle column flexes and the section links tighten instead of the pill overflowing
-   the viewport by ~6px. */
-@media (min-width:1024px) and (max-width:1179px){
-  html .nav-inner{grid-template-columns:auto minmax(0,1fr) max-content;}
-  html .nav-center a{padding:6px 8px;}
 }
 
 /* Hero, desktop: the live-data cards used to float on top of the vault (absolute,
@@ -2483,3 +2477,5 @@ html body .tile-daily .daily-cta{flex:0 0 auto!important;margin-left:0!important
 /* the tool takes over the page while searching, browsing or reading */
 html body:is(.work-mode,.reader-mode) #highlights{display:none!important;}
 html body.work-mode #hero .hero-inner-b{padding-top:28px!important;padding-bottom:16px!important;}
+/* tablet/narrow-desktop menu: a dropdown under the button, not a full-width sheet */
+@media (min-width:769px){ html .mobile-menu{left:auto!important;right:max(16px,calc(var(--content-x,24px) - 14px))!important;width:340px!important;} }
